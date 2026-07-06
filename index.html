@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#0d0d0d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>MenuBoard Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Inter:wght@300;400;500;600&family=Bebas+Neue&family=Barlow+Condensed:wght@600;700;800;900&family=Montserrat:wght@600;700;800&family=Playfair+Display:wght@700;900&family=Raleway:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --red:#C0392B;--red2:#e74c3c;--gold:#D4A017;
+  --dark:#0d0d0d;--dark2:#141414;--dark3:#1a1a1a;
+  --border:#222;--text:#FAF7F2;--green:#27ae60;
+  --mb-bg:#0d0d0d;--mb-bg2:#1a0505;
+  --mb-accent:#C0392B;--mb-gold:#D4A017;
+  --mb-text:#ffffff;--mb-font:'Oswald';
+}
+html,body{height:100%;font-family:'Inter',sans-serif;background:var(--dark);color:var(--text);overflow-x:hidden}
+/* TV/Smart TV compatibility */
+@media screen and (min-width:1920px){
+  html{font-size:18px}
+  .mb-hdr{padding:14px 40px}
+  .mb-bnm{font-size:32px}
+  .mb-clk{font-size:40px}
+}
+input,select,textarea,button{font-family:inherit}
+button{cursor:pointer}a{cursor:pointer;text-decoration:none}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#111}::-webkit-scrollbar-thumb{background:#333;border-radius:2px}
+.screen{display:none;width:100%;min-height:100vh;flex-direction:column}
+.screen.active{display:flex}
+/* LOADING */
+#loading{position:fixed;inset:0;background:#0d0d0d;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:9999;transition:opacity .5s}
+.spin{width:46px;height:46px;border:3px solid #1a1a1a;border-top-color:var(--red);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin-txt{margin-top:14px;font-size:13px;color:#333;letter-spacing:2px;text-transform:uppercase}
+/* FIREBASE SETUP */
+#setup-overlay{position:fixed;inset:0;background:#0d0d0d;z-index:9998;display:none !important;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+#setup-overlay.show{display:flex}
+.setup-box{background:#141414;border:1px solid #2a2a2a;border-top:3px solid var(--gold);border-radius:16px;padding:36px;width:100%;max-width:620px;box-shadow:0 32px 80px rgba(0,0,0,.8)}
+.setup-box h2{font-family:'Oswald',sans-serif;font-size:24px;letter-spacing:2px;color:#fff;margin-bottom:6px}
+.setup-box>p{font-size:13px;color:#666;margin-bottom:20px;line-height:1.7}
+.setup-step{background:#0a0a0a;border:1px solid #1f1f1f;border-radius:8px;padding:14px;margin-bottom:10px;font-size:13px;color:#666;line-height:1.8}
+.setup-step strong{color:#aaa}
+.setup-step code{background:#1a1a1a;color:var(--gold);padding:2px 7px;border-radius:4px;font-size:12px;font-family:monospace}
+.setup-step a{color:var(--gold);text-decoration:underline}
+/* FORMS */
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.fg label{font-size:10px;color:#555;text-transform:uppercase;letter-spacing:1px;font-weight:600}
+.fg input,.fg select,.fg textarea{background:#0a0a0a;border:1px solid #222;color:#ddd;border-radius:8px;padding:11px 14px;font-size:14px;transition:border-color .2s;width:100%}
+.fg input:focus,.fg select:focus,.fg textarea:focus{outline:none;border-color:var(--red)}
+.fg select option{background:#141414}
+.fg textarea{resize:vertical;min-height:72px}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.fr{grid-template-columns:1fr}}
+.iw{position:relative}.iw input{padding-right:42px;width:100%}
+.eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#444;font-size:16px;padding:4px}
+.err-box{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:12px;background:rgba(231,76,60,.1);border:1px solid rgba(231,76,60,.25);color:#e74c3c;display:none}
+.ok-box{padding:10px 14px;border-radius:8px;font-size:13px;margin-bottom:12px;background:rgba(39,174,96,.1);border:1px solid rgba(39,174,96,.25);color:#27ae60;display:none}
+.sw-txt{text-align:center;font-size:13px;color:#555;margin-top:14px}
+.sw-txt a{color:var(--gold);text-decoration:underline}
+/* BUTTONS */
+.btn{padding:10px 18px;border-radius:8px;font-size:13px;font-weight:600;border:none;transition:all .15s;letter-spacing:.3px;display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.btn-r{background:var(--red);color:#fff}.btn-r:hover{background:#a93226}
+.btn-g{background:var(--gold);color:#111}.btn-g:hover{background:#b8890d}
+.btn-s{background:#1a1a1a;color:#aaa;border:1px solid #252525}.btn-s:hover{background:#222}
+.btn-d{background:rgba(192,57,43,.1);color:var(--red2);border:1px solid rgba(192,57,43,.2)}.btn-d:hover{background:rgba(192,57,43,.2)}
+.btn-w{width:100%}.btn-lg{padding:13px 24px;font-size:15px}.btn-sm{padding:6px 12px;font-size:12px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+/* LANDING */
+#s-land{background:radial-gradient(ellipse at 30% 50%,#1a0505 0%,#0d0d0d 65%);align-items:center;justify-content:center}
+.land-inner{text-align:center;padding:40px 20px;width:100%;max-width:860px}
+.land-ico{font-size:clamp(52px,10vw,80px);display:block;filter:drop-shadow(0 0 32px rgba(192,57,43,.5));margin-bottom:12px}
+.land-title{font-family:'Barlow Condensed',sans-serif;font-size:clamp(44px,9vw,88px);font-weight:900;letter-spacing:5px;color:#fff;line-height:1}
+.land-title .r{color:var(--red)}.land-title .g{color:var(--gold)}
+.land-sub{font-size:clamp(11px,2vw,14px);color:#444;margin:10px 0 40px;letter-spacing:3px;text-transform:uppercase}
+.land-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;max-width:600px;margin:0 auto}
+.land-card{background:rgba(255,255,255,.03);border:1px solid #222;border-radius:14px;padding:28px 22px;text-align:center;transition:all .2s;position:relative}
+.land-card:hover{border-color:#444;transform:translateY(-3px)}
+.land-card.feat{border-color:rgba(212,160,23,.3);background:rgba(212,160,23,.03)}
+.lc-badge{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--gold);color:#111;font-size:9px;font-weight:700;padding:3px 12px;border-radius:20px;letter-spacing:1px;white-space:nowrap}
+.lc-ico{font-size:36px;margin-bottom:10px}
+.land-card h3{font-family:'Oswald',sans-serif;font-size:18px;letter-spacing:1px;margin-bottom:6px}
+.land-card p{font-size:12px;color:#555;margin-bottom:18px;line-height:1.5}
+/* AUTH */
+#s-login,#s-reg{background:radial-gradient(ellipse at 70% 30%,#1a0505,#0d0d0d);align-items:center;justify-content:center;padding:40px 20px}
+.auth-box{background:#141414;border:1px solid #252525;border-top:3px solid var(--red);border-radius:16px;padding:36px 32px;width:100%;max-width:500px;box-shadow:0 32px 80px rgba(0,0,0,.7)}
+.auth-box.wide{max-width:720px}
+.auth-hd{text-align:center;margin-bottom:24px}
+.auth-ico{font-size:38px;display:block;margin-bottom:8px}
+.auth-hd h2{font-family:'Oswald',sans-serif;font-size:22px;letter-spacing:2px;color:#fff;margin-bottom:4px}
+.auth-hd p{font-size:12px;color:#555}
+.btn-back{position:fixed;top:16px;left:16px;background:rgba(0,0,0,.5);border:1px solid #2a2a2a;color:#666;padding:7px 14px;border-radius:8px;font-size:12px;z-index:100;backdrop-filter:blur(6px);transition:all .15s}
+.btn-back:hover{color:#ccc;border-color:#444}
+/* ADMIN */
+#s-admin{display:none;flex-direction:row;height:100vh;overflow:hidden}
+#s-admin.active{display:flex}
+.sidebar{width:232px;min-width:232px;background:#0a0a0a;border-right:1px solid #181818;display:flex;flex-direction:column;height:100vh;transition:width .25s,min-width .25s;overflow:hidden;flex-shrink:0}
+.sidebar.col{width:58px;min-width:58px}
+.sidebar.col .nav-txt,.sidebar.col .nb,.sidebar.col .ng,.sidebar.col .sbn,.sidebar.col .sbs,.sidebar.col .un,.sidebar.col .ur{display:none}
+.sidebar.col .ni{justify-content:center;padding:12px 0}
+.sb-top{padding:16px 14px;border-bottom:1px solid #181818;display:flex;align-items:center;gap:10px;min-height:62px}
+.sb-logo{font-size:24px;flex-shrink:0}
+.sbn{font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:1px;color:#eee;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:135px}
+.sbs{font-size:9px;color:#2a2a2a;letter-spacing:1px;text-transform:uppercase}
+.sb-tog{margin-left:auto;background:none;border:none;color:#2a2a2a;font-size:18px;flex-shrink:0;padding:4px;line-height:1}
+.sb-tog:hover{color:#666}
+.sb-nav{flex:1;padding:10px 8px;overflow-y:auto}
+.ng{font-size:9px;color:#252525;text-transform:uppercase;letter-spacing:2px;padding:0 10px;margin-bottom:5px;margin-top:12px;display:block}
+.ni{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:#4a4a4a;font-size:13px;font-weight:500;transition:all .15s;margin-bottom:2px;white-space:nowrap;cursor:pointer}
+.ni:hover{background:#141414;color:#bbb}
+.ni.on{background:rgba(192,57,43,.12);color:var(--red)}
+.ni-ico{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+.nb{margin-left:auto;background:#1a1a1a;color:#444;font-size:10px;padding:1px 7px;border-radius:10px}
+.sb-bot{padding:12px;border-top:1px solid #181818;display:flex;align-items:center;gap:8px}
+.uav{width:32px;height:32px;border-radius:50%;background:var(--red);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+.un{font-size:12px;color:#bbb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+.ur{font-size:9px;color:#2a2a2a;text-transform:uppercase;letter-spacing:.5px}
+.b-out{margin-left:auto;background:none;border:none;color:#2a2a2a;font-size:18px;padding:4px;flex-shrink:0}
+.b-out:hover{color:#e74c3c}
+.adm-main{flex:1;overflow-y:auto;background:#0f0f0f;display:flex;flex-direction:column;min-width:0}
+.adm-hdr{padding:16px 22px;border-bottom:1px solid #181818;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#0f0f0f;z-index:10;gap:10px;flex-wrap:wrap}
+.hl{display:flex;align-items:center;gap:12px}
+.b-mob{display:none;background:none;border:none;color:#555;font-size:22px}
+.adm-hdr h1{font-family:'Oswald',sans-serif;font-size:19px;letter-spacing:1px;color:#eee}
+.adm-hdr p{font-size:11px;color:#2a2a2a;margin-top:2px}
+.sdot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;margin-right:5px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.hr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tab{display:none;padding:22px;animation:fu .2s ease}
+.tab.on{display:block}
+@keyframes fu{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:768px){#s-admin.active{flex-direction:column}.sidebar{position:fixed;top:0;left:-232px;z-index:200;height:100vh;transition:left .25s}.sidebar.mob-open{left:0}.b-mob{display:block}.adm-main{width:100%}}
+/* CARDS */
+.card{background:#141414;border:1px solid #1c1c1c;border-radius:12px;padding:20px;margin-bottom:16px}
+.ct{font-size:11px;font-weight:600;color:#3a3a3a;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #1c1c1c;display:flex;align-items:center;gap:7px}
+.cdesc{font-size:13px;color:#555;margin-bottom:13px;line-height:1.5}
+/* STATS */
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:11px;margin-bottom:18px}
+.sc{background:#141414;border:1px solid #1c1c1c;border-radius:10px;padding:14px;border-left:3px solid var(--red)}
+.sc.go{border-left-color:var(--gold)}.sc.gr{border-left-color:var(--green)}.sc.bl{border-left-color:#3498db}
+.sv{font-family:'Oswald',sans-serif;font-size:30px;color:#fff;line-height:1}
+.sl{font-size:10px;color:#444;margin-top:3px;text-transform:uppercase;letter-spacing:.5px}
+/* PRODUCTS */
+.ptb{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.ptbl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sbox{display:flex;align-items:center;gap:7px;background:#141414;border:1px solid #1c1c1c;border-radius:8px;padding:0 11px}
+.sbox input{background:none;border:none;color:#ddd;font-size:13px;padding:9px 0;width:160px}
+.sbox input:focus{outline:none}
+.fsel{background:#141414;border:1px solid #1c1c1c;color:#777;padding:9px 11px;border-radius:8px;font-size:13px}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:12px}
+.pc{background:#141414;border:1px solid #1c1c1c;border-radius:10px;overflow:hidden;transition:all .2s}
+.pc:hover{border-color:#2a2a2a;transform:translateY(-2px)}
+.pci{height:118px;background:#0a0a0a;display:flex;align-items:center;justify-content:center;font-size:40px;overflow:hidden;position:relative}
+.pci img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.pcb{padding:11px}
+.ptag{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600;margin-bottom:5px}
+.hlb{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;background:rgba(212,160,23,.15);color:var(--gold);margin-bottom:4px}
+.pcn{font-size:13px;font-weight:600;color:#ccc;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcp{font-family:'Oswald',sans-serif;font-size:17px;color:var(--gold);margin-bottom:7px}
+.pcu{font-size:10px;color:#444}
+.bdg{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600;margin-bottom:7px}
+.bon{background:rgba(39,174,96,.12);color:#27ae60}.boff{background:#1a1a1a;color:#444}
+.pca{display:flex;gap:6px}
+.est{text-align:center;padding:60px 20px;color:#2a2a2a}
+.est-ico{font-size:48px;margin-bottom:12px}
+.est h3{font-size:17px;margin-bottom:5px;color:#3a3a3a}.est p{font-size:13px;margin-bottom:18px}
+/* CATS */
+.cf{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.cf input{background:#0a0a0a;border:1px solid #222;color:#ddd;padding:9px 13px;border-radius:8px;font-size:13px}
+.cf select{background:#0a0a0a;border:1px solid #222;color:#ddd;padding:9px;border-radius:8px;font-size:13px}
+.cchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.cc{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:20px;font-size:13px;border:1px solid #222;background:#111;color:#aaa}
+.ccd{background:none;border:none;color:#444;font-size:13px;padding:0 0 0 3px}
+.ccd:hover{color:#e74c3c}
+/* ORDER */
+.ol{display:flex;flex-direction:column;gap:6px}
+.oi{display:flex;align-items:center;gap:11px;background:#0a0a0a;border-radius:8px;padding:9px 13px;font-size:13px;color:#aaa}
+.onum{font-size:11px;color:#2a2a2a;width:18px;text-align:center}
+.onm{flex:1}.opr{font-family:'Oswald',sans-serif;color:var(--gold);font-size:14px}
+/* APPEARANCE */
+.apg{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.ci{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px solid #181818}
+.ci:last-of-type{border:none}
+.cl-inf{flex:1}.cl-l{font-size:13px;color:#bbb}.cl-h{font-size:11px;color:#444;font-family:monospace}
+input[type=color]{width:36px;height:36px;border:1px solid #2a2a2a;background:none;cursor:pointer;padding:2px;border-radius:8px}
+.prow{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.pb{width:30px;height:30px;border-radius:6px;border:2px solid transparent;cursor:pointer;transition:border-color .15s;padding:0}
+.pb:hover,.pb.on{border-color:#fff}
+.fg2{display:flex;flex-direction:column;gap:7px}
+.fo{padding:11px 14px;background:#0a0a0a;border:2px solid #1c1c1c;border-radius:8px;cursor:pointer;transition:border-color .15s}
+.fo:hover{border-color:#2a2a2a}.fo.on{border-color:var(--red)}
+.fp{font-size:20px;color:#eee}.fn{font-size:10px;color:#444;text-transform:uppercase;letter-spacing:1px;margin-top:3px}
+.fxl{display:flex;flex-direction:column;gap:12px}
+.fxi{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #181818}
+.fxi:last-child{border:none}
+.fxn{font-size:13px;color:#bbb}.fxd{font-size:11px;color:#444;margin-top:2px}
+/* TOGGLE */
+.tog{position:relative;width:40px;height:22px;display:inline-block;flex-shrink:0}
+.tog input{display:none}
+.togtr{position:absolute;inset:0;background:#1a1a1a;border-radius:11px;cursor:pointer;transition:background .2s}
+.togtr::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .2s}
+.tog input:checked+.togtr{background:var(--red)}
+.tog input:checked+.togtr::after{transform:translateX(18px)}
+/* NARRATOR */
+.nh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.soundw{display:flex;align-items:center;gap:3px;height:22px}
+.soundw span{display:block;width:4px;background:var(--red);border-radius:2px;height:5px}
+.soundw.on span{animation:sw .7s ease infinite alternate}
+.soundw.on span:nth-child(2){animation-delay:.12s}.soundw.on span:nth-child(3){animation-delay:.24s}
+.soundw.on span:nth-child(4){animation-delay:.16s}.soundw.on span:nth-child(5){animation-delay:.06s}
+@keyframes sw{to{height:20px}}
+.slider{width:100%;accent-color:var(--red);margin-top:4px}
+.phl{display:flex;flex-direction:column;gap:7px}
+.phrow{display:flex;gap:7px;align-items:center}
+.phrow input{flex:1;background:#0a0a0a;border:1px solid #1c1c1c;color:#bbb;padding:8px 11px;border-radius:8px;font-size:13px}
+.vcs{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:11px}
+.vc{background:#1a0d00;border:1px solid rgba(212,160,23,.25);color:var(--gold);padding:3px 9px;border-radius:4px;font-size:11px;font-family:monospace}
+/* USERS */
+.dtbl{width:100%;border-collapse:collapse}
+.dtbl th{text-align:left;padding:9px 15px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:#333;border-bottom:1px solid #181818}
+.dtbl td{padding:11px 15px;font-size:13px;color:#777;border-bottom:1px solid #111}
+.dtbl tr:hover td{background:#141414}
+/* MODAL */
+.movo{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;z-index:8000;padding:16px}
+.movo.open{display:flex}
+.modal{background:#141414;border:1px solid #252525;border-radius:14px;width:100%;max-width:500px;max-height:92vh;overflow-y:auto}
+.modal.lg{max-width:820px}
+.mhdr{padding:18px 22px 0;display:flex;align-items:center;justify-content:space-between}
+.mtitle{font-family:'Oswald',sans-serif;font-size:17px;letter-spacing:1px;color:#fff}
+.mcls{background:none;border:none;color:#444;font-size:20px;padding:4px;line-height:1}
+.mcls:hover{color:#fff}
+.mbody{padding:18px 22px}
+.mfoot{padding:0 22px 18px;display:flex;justify-content:flex-end;gap:9px}
+.m2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:680px){.m2{grid-template-columns:1fr}}
+/* IMG */
+.iua{border:2px dashed #222;border-radius:10px;cursor:pointer;background:#0a0a0a;min-height:170px;display:flex;align-items:center;justify-content:center;transition:border-color .2s;position:relative;overflow:hidden}
+.iua:hover{border-color:#333}
+.iuph{text-align:center;color:#2a2a2a;pointer-events:none}
+.iuico{font-size:34px;margin-bottom:7px}.iuph p{font-size:12px;margin-bottom:3px}.iuph small{font-size:11px;color:#222}
+.ipw{width:100%;height:170px;position:relative}
+.ipw img{width:100%;height:100%;object-fit:cover}
+.irm{position:absolute;top:7px;right:7px;background:rgba(0,0,0,.7);border:none;color:#fff;width:22px;height:22px;border-radius:50%;font-size:11px;display:flex;align-items:center;justify-content:center}
+.icr{margin-bottom:9px}
+.icr label{font-size:10px;color:#444;text-transform:uppercase;letter-spacing:.5px;display:flex;justify-content:space-between}
+/* PREVIEW */
+.pvbar{background:#141414;border:1px solid #1c1c1c;border-radius:10px;padding:13px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pvmini{width:200px;height:58px;border-radius:7px;overflow:hidden;position:relative;display:flex;align-items:center;padding:10px}
+.pvmini-nm{font-size:14px;color:#fff;font-weight:700;position:relative;z-index:2}
+.pvmini-pr{font-size:12px;margin-top:2px;position:relative;z-index:2}
+.pvmini-bg{position:absolute;inset:0;border-radius:7px}
+/* TOAST */
+.tw{position:fixed;bottom:22px;right:22px;z-index:9999;display:flex;flex-direction:column;gap:7px;pointer-events:none}
+.tos{background:#1a1a1a;border:1px solid #252525;border-left:3px solid var(--green);border-radius:8px;padding:11px 16px;font-size:13px;color:#ddd;min-width:210px;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:tst .3s ease;pointer-events:auto}
+.tos.e{border-left-color:var(--red2)}
+@keyframes tst{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+</style>
+<style>
+/* ═══ MENUBOARD ═══ */
+#s-mb{display:none;position:fixed;inset:0;z-index:7000;background:var(--mb-bg,#0d0d0d);overflow:hidden;flex-direction:column}
+#s-mb.active{display:flex}
+.mb-hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;background:rgba(0,0,0,.55);backdrop-filter:blur(12px);border-bottom:2px solid var(--mb-accent);flex-shrink:0;min-height:62px;flex-wrap:wrap;gap:8px}
+.mb-brand{display:flex;align-items:center;gap:13px}
+.mb-bico{font-size:clamp(24px,3.5vw,34px);filter:drop-shadow(0 0 14px rgba(192,57,43,.6))}
+.mb-bnm{font-family:var(--mb-font),sans-serif;font-size:clamp(14px,2.5vw,26px);letter-spacing:3px;color:var(--mb-accent);text-transform:uppercase;text-shadow:0 0 20px rgba(192,57,43,.3)}
+.mb-bsl{font-size:clamp(8px,1vw,11px);color:rgba(255,255,255,.35);letter-spacing:2px;text-transform:uppercase}
+.mb-hr{display:flex;align-items:center;gap:16px}
+.mb-clk{font-family:var(--mb-font),sans-serif;font-size:clamp(18px,3vw,32px);letter-spacing:3px;color:var(--mb-accent)}
+.mb-dt{font-size:clamp(8px,1vw,10px);color:rgba(255,255,255,.3);letter-spacing:1px;text-align:right;text-transform:uppercase}
+.mb-np{display:flex;align-items:center;gap:7px;padding:5px 11px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.06);border-radius:20px;font-size:11px;color:rgba(255,255,255,.35)}
+.mb-bars{display:flex;align-items:center;gap:2px;height:16px}
+.mb-bars span{display:block;width:3px;background:var(--mb-accent);border-radius:2px;height:4px}
+.mb-bars.on span{animation:mbar .6s ease infinite alternate}
+.mb-bars.on span:nth-child(2){animation-delay:.15s}.mb-bars.on span:nth-child(3){animation-delay:.3s}
+.mb-bars.on span:nth-child(4){animation-delay:.1s}.mb-bars.on span:nth-child(5){animation-delay:.22s}
+@keyframes mbar{to{height:14px}}
+.mb-exit{position:fixed;top:12px;right:12px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.4);padding:5px 12px;border-radius:6px;font-size:12px;z-index:20;backdrop-filter:blur(6px);cursor:pointer;transition:all .15s}
+.mb-exit:hover{color:#fff;border-color:rgba(255,255,255,.25)}
+.mb-stage{flex:1;position:relative;overflow:hidden}
+.mb-slide{position:absolute;inset:0;opacity:0;transition:opacity .9s ease,transform .9s cubic-bezier(.4,0,.2,1);transform:none;pointer-events:none;display:flex;flex-direction:column}
+.mb-slide.vis{opacity:1;pointer-events:auto}
+.mb-slide.outl{opacity:0;transform:translateX(-3%) scale(.985)}
+.mb-slide.inr{opacity:0;transform:translateX(3%) scale(.985)}
+/* BOARD MODE */
+.mb-board{background:linear-gradient(155deg,var(--mb-bg) 0%,var(--mb-bg2) 100%)}
+.mb-bi{display:flex;flex:1;overflow:hidden;min-height:0}
+.mb-hcol{width:26%;min-width:200px;background:rgba(0,0,0,.25);display:flex;flex-direction:column;padding:16px 13px;border-right:1px solid rgba(255,255,255,.04);position:relative;overflow:hidden}
+.mb-hcol::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(192,57,43,.1),transparent 70%);pointer-events:none}
+.mb-la{text-align:center;margin-bottom:12px;position:relative;z-index:2}
+.mb-big-ico{font-size:clamp(32px,4vw,50px);filter:drop-shadow(0 0 18px rgba(192,57,43,.55))}
+.mb-snm{font-family:var(--mb-font),sans-serif;font-size:clamp(16px,2.5vw,28px);letter-spacing:3px;color:#fff;text-transform:uppercase;line-height:1;margin-top:5px;text-shadow:0 2px 10px rgba(0,0,0,.6)}
+.mb-tbadge{display:inline-block;background:var(--mb-accent);color:#fff;font-size:clamp(7px,.9vw,10px);padding:3px 9px;letter-spacing:2px;text-transform:uppercase;margin-top:5px;font-weight:700;border-radius:2px}
+.mb-ssub{font-size:clamp(7px,.8vw,9px);color:rgba(255,255,255,.28);letter-spacing:2px;text-transform:uppercase;margin-top:4px}
+.mb-obox{background:linear-gradient(135deg,rgba(192,57,43,.12),rgba(192,57,43,.04));border:1px solid rgba(192,57,43,.25);border-radius:10px;padding:11px 10px;margin-top:8px;flex:1;display:flex;flex-direction:column;position:relative;z-index:2;overflow:hidden}
+.mb-olbl{font-family:var(--mb-font),sans-serif;font-size:clamp(14px,2vw,20px);font-weight:700;color:#fff;line-height:1.1}
+.mb-olbl span{color:var(--mb-accent)}
+.mb-oprod{font-size:clamp(9px,1.1vw,12px);color:rgba(255,255,255,.5);margin:5px 0;text-transform:uppercase;letter-spacing:.5px}
+.mb-oimg{width:100%;flex:1;min-height:80px;max-height:clamp(100px,16vw,170px);object-fit:cover;border-radius:8px;margin:8px 0;box-shadow:0 8px 24px rgba(0,0,0,.55);transform:perspective(500px) rotateY(-4deg) rotateX(2deg) scale(1.02);transition:transform .6s ease}
+.mb-oimg.pop{transform:perspective(500px) rotateY(0) rotateX(0) scale(1.05)}
+.mb-oiph{flex:1;min-height:80px;display:flex;align-items:center;justify-content:center;font-size:clamp(36px,6vw,64px)}
+.mb-oprice{font-family:var(--mb-font),sans-serif;font-size:clamp(22px,4.5vw,50px);color:var(--mb-accent);line-height:1;margin-top:auto;text-shadow:0 0 28px rgba(212,160,23,.45)}
+.mb-oprice small{font-size:38%;color:rgba(255,255,255,.35)}
+.mb-oprice sup{font-size:32%;vertical-align:super}
+.mb-ounit{font-size:clamp(8px,1vw,11px);color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:1px}
+.mb-ccols{display:flex;flex:1;overflow:hidden}
+.mb-cc{flex:1;display:flex;flex-direction:column;border-left:1px solid rgba(255,255,255,.03);overflow:hidden;min-width:0}
+.mb-ch{padding:9px 11px 8px;background:linear-gradient(90deg,var(--mb-accent),rgba(192,57,43,.55));display:flex;align-items:center;gap:7px;flex-shrink:0}
+.mb-ci{font-size:clamp(14px,2vw,20px)}.mb-cn{font-family:var(--mb-font),sans-serif;font-size:clamp(11px,1.6vw,18px);letter-spacing:2px;color:#fff;text-transform:uppercase;font-weight:700}
+.mb-cimg{width:100%;height:clamp(70px,11vw,130px);object-fit:cover;filter:brightness(.65);flex-shrink:0}
+.mb-ciph{width:100%;height:clamp(70px,11vw,130px);background:#111;display:flex;align-items:center;justify-content:center;font-size:clamp(28px,5vw,52px);flex-shrink:0}
+.mb-items{flex:1;padding:7px 9px;overflow:hidden}
+.mb-item{display:flex;align-items:center;justify-content:space-between;padding:clamp(3px,.5vw,6px) 3px;border-bottom:1px dashed rgba(255,255,255,.05);gap:5px}
+.mb-item:last-child{border:none}
+.mb-inm{font-size:clamp(9px,1.2vw,14px);color:rgba(255,255,255,.75);flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-idots{flex:1;border-bottom:1px dotted rgba(255,255,255,.1);margin:0 5px;height:1px;align-self:flex-end;margin-bottom:3px;min-width:10px}
+.mb-ipr{font-family:var(--mb-font),sans-serif;font-size:clamp(10px,1.4vw,16px);white-space:nowrap;font-weight:700}
+.mb-bbot{display:flex;align-items:center;justify-content:space-between;padding:7px 18px;background:rgba(0,0,0,.5);border-top:1px solid rgba(255,255,255,.04);flex-wrap:wrap;gap:8px;flex-shrink:0}
+.mb-seals{display:flex;gap:clamp(12px,2vw,24px);align-items:center;flex-wrap:wrap}
+.mb-seal{display:flex;align-items:center;gap:5px;font-size:clamp(8px,1vw,11px);color:rgba(255,255,255,.4);text-transform:uppercase;letter-spacing:.5px}
+.mb-sico{font-size:clamp(14px,2vw,20px);color:var(--mb-accent)}
+.mb-tag2{font-family:var(--mb-font),sans-serif;font-size:clamp(11px,1.8vw,20px);letter-spacing:2px;color:rgba(255,255,255,.65)}
+.mb-tag2 span{color:var(--mb-accent)}
+.mb-soc{font-size:clamp(9px,1vw,13px);color:rgba(255,255,255,.25)}
+/* HERO MODE */
+.mb-hero{flex-direction:row;background:linear-gradient(135deg,var(--mb-bg) 0%,var(--mb-bg2) 100%)}
+.mb-him{width:45%;position:relative;overflow:hidden;flex-shrink:0}
+.mb-him::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 55%,var(--mb-bg) 100%)}
+.mb-him img{width:100%;height:100%;object-fit:cover;transform:perspective(900px) rotateY(6deg) scale(1.06);transition:transform 7s ease}
+.mb-him.anim img{transform:perspective(900px) rotateY(0) scale(1.1)}
+.mb-hiph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:clamp(60px,14vw,170px);background:#0a0a0a}
+.mb-hinfo{flex:1;display:flex;flex-direction:column;justify-content:center;padding:clamp(20px,4vw,56px);position:relative;z-index:2;min-width:0}
+.mb-hcat{display:inline-flex;align-items:center;gap:6px;padding:4px 13px;border-radius:20px;font-size:clamp(9px,1vw,12px);font-weight:700;letter-spacing:2px;text-transform:uppercase;margin-bottom:clamp(10px,1.5vw,18px)}
+.mb-hhl{display:inline-block;padding:3px 14px;border-radius:4px;font-size:clamp(9px,1vw,12px);font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+.mb-hnm{font-family:var(--mb-font),sans-serif;font-size:clamp(28px,6.5vw,76px);line-height:1;color:#fff;margin-bottom:clamp(8px,1.2vw,14px);text-shadow:0 4px 20px rgba(0,0,0,.5);word-break:break-word}
+.mb-hdiv{width:56px;height:3px;border-radius:2px;margin-bottom:clamp(12px,2vw,28px)}
+.mb-hdesc{font-size:clamp(11px,1.4vw,17px);color:rgba(255,255,255,.45);line-height:1.65;margin-bottom:clamp(14px,2.5vw,32px);max-width:480px}
+.mb-hpl{font-size:clamp(9px,.9vw,11px);color:rgba(255,255,255,.3);letter-spacing:1px;text-transform:uppercase;margin-bottom:3px}
+.mb-hprice{font-family:var(--mb-font),sans-serif;font-size:clamp(42px,9vw,100px);line-height:1}
+.mb-hprice sup{font-size:38%;vertical-align:super}
+.mb-hunit{font-size:clamp(12px,1.5vw,18px);color:rgba(255,255,255,.35);margin-top:5px}
+.mb-bot{display:flex;flex-direction:column;align-items:center;gap:7px;padding:8px;background:rgba(0,0,0,.35);flex-shrink:0}
+.mb-dots{display:flex;gap:6px}
+.mb-dot{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.12);transition:all .3s;cursor:pointer}
+.mb-dot.on{background:var(--mb-accent);width:22px}
+.mb-pw{width:180px;height:3px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden}
+.mb-pb{height:100%;background:var(--mb-accent);border-radius:2px;transition:width linear}
+@media(max-width:768px){.mb-hcol{width:22%;min-width:150px}.mb-cimg,.mb-ciph{height:clamp(55px,9vw,90px)}}
+@media(max-width:560px){.mb-hcol{display:none}.mb-ccols{flex-direction:column}.mb-cc{flex:none;border-left:none;border-top:1px solid rgba(255,255,255,.04)}.mb-items{max-height:100px;overflow:hidden}.mb-hero{flex-direction:column}.mb-him{width:100%;height:40%}.mb-him::after{background:linear-gradient(0deg,transparent 50%,var(--mb-bg) 100%)}.mb-hinfo{padding:18px}}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading">
+  <div class="spin"></div>
+  <div class="spin-txt" id="spin-msg">Iniciando...</div>
+  <div id="loading-err" style="display:none;margin-top:20px;padding:16px 20px;background:rgba(192,57,43,.15);border:1px solid rgba(192,57,43,.3);border-radius:8px;max-width:400px;text-align:center;font-size:13px;color:#e74c3c;line-height:1.6"></div>
+</div>
+
+<!-- FIREBASE SETUP -->
+<div id="setup-overlay">
+  <div class="setup-box">
+    <h2>⚙️ CONFIGURAR FIREBASE</h2>
+    <p>Para salvar dados na nuvem e acessar de qualquer dispositivo, configure seu projeto Firebase gratuito. Leva ~3 minutos.</p>
+    <div class="setup-step"><strong>1. Criar projeto:</strong> Acesse <a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a> → Criar projeto → Nome: <code>menuboard-pro</code></div>
+    <div class="setup-step"><strong>2. Authentication:</strong> Menu → Build → Authentication → Vamos começar → E-mail/senha → Ativar → Salvar</div>
+    <div class="setup-step"><strong>3. Firestore:</strong> Menu → Build → Firestore Database → Criar banco de dados → Modo produção → Localização: <code>southamerica-east1</code> → Ativar</div>
+    <div class="setup-step"><strong>4. Regras Firestore</strong> (aba Rules — apague tudo e cole):<br><code>rules_version = '2';<br>service cloud.firestore {<br>&nbsp;&nbsp;match /databases/{database}/documents {<br>&nbsp;&nbsp;&nbsp;&nbsp;match /{document=**} {<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;allow read, write: if request.auth != null;<br>&nbsp;&nbsp;&nbsp;&nbsp;}<br>&nbsp;&nbsp;}<br>}</code><br>→ Publicar</div>
+    <div class="setup-step"><strong>5. Credenciais:</strong> ⚙️ Configurações do projeto → Seus apps → ícone <code>&lt;/&gt;</code> (Web) → Registrar app → copie o objeto <code>firebaseConfig</code></div>
+    <div class="fg" style="margin-top:16px">
+      <label>Cole aqui o objeto firebaseConfig (JSON completo)</label>
+      <textarea id="fb-in" rows="8" placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "meu-projeto.firebaseapp.com",
+  "projectId": "meu-projeto",
+  "storageBucket": "meu-projeto.appspot.com",
+  "messagingSenderId": "123456",
+  "appId": "1:123456:web:abc123"
+}'></textarea>
+    </div>
+    <div id="setup-err" class="err-box"></div>
+    <button class="btn btn-g btn-w btn-lg" onclick="conectarFirebase()">🚀 Conectar Firebase e Começar</button>
+    <p style="font-size:11px;color:#333;margin-top:10px;text-align:center">Credenciais salvas no navegador deste dispositivo</p>
+  </div>
+</div>
+
+<!-- LANDING -->
+<div class="screen" id="s-land">
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 30% 50%,#1a0505 0%,#0d0d0d 65%);padding:40px 20px">
+    <div class="land-inner">
+      <span class="land-ico">🥩</span>
+      <h1 class="land-title">MENU<span class="r">BOARD</span><span class="g">PRO</span></h1>
+      <p class="land-sub">Sistema Profissional · Açougue &amp; Supermercado</p>
+      <div class="land-cards">
+        <div class="land-card" onclick="showScr('s-login')">
+          <div class="lc-ico">🔑</div>
+          <h3>ENTRAR</h3>
+          <p>Acesse sua conta e painel de gestão</p>
+          <button class="btn btn-r btn-w">Fazer Login</button>
+        </div>
+        <div class="land-card feat" onclick="showScr('s-reg')">
+          <div class="lc-badge">NOVO · GRÁTIS</div>
+          <div class="lc-ico">🏪</div>
+          <h3>CRIAR EMPRESA</h3>
+          <p>Cadastre seu estabelecimento agora</p>
+          <button class="btn btn-g btn-w">Criar Conta Grátis</button>
+        </div>
+      </div>
+      <p style="margin-top:28px;font-size:11px;color:#1f1f1f;letter-spacing:1px" id="fb-st">🔄 Verificando Firebase...</p>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div class="screen" id="s-login">
+  <button class="btn-back" onclick="showScr('s-land')">← Voltar</button>
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 70% 30%,#1a0505,#0d0d0d);padding:40px 20px">
+    <div class="auth-box">
+      <div class="auth-hd"><span class="auth-ico">🔑</span><h2>ENTRAR NA CONTA</h2><p>Acesse o painel do seu estabelecimento</p></div>
+      <div class="fg"><label>E-mail</label><input type="email" id="l-em" placeholder="seu@email.com" autocomplete="email"></div>
+      <div class="fg"><label>Senha</label><div class="iw"><input type="password" id="l-pw" placeholder="••••••••" autocomplete="current-password"><button class="eye" onclick="togPw('l-pw',this)">👁</button></div></div>
+      <div class="err-box" id="l-err"></div>
+      <button class="btn btn-r btn-w btn-lg" id="l-btn" onclick="doLogin()" style="margin-top:4px">Entrar no Painel</button>
+      <p class="sw-txt">Não tem conta? <a onclick="showScr('s-reg')">Criar empresa grátis</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div class="screen" id="s-reg">
+  <button class="btn-back" onclick="showScr('s-land')">← Voltar</button>
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 30% 60%,#1a0505,#0d0d0d);padding:60px 20px 40px;overflow-y:auto">
+    <div class="auth-box wide">
+      <div class="auth-hd"><span class="auth-ico">🏪</span><h2>CRIAR EMPRESA</h2><p>Configure seu estabelecimento no MenuBoard Pro</p></div>
+      <div class="fr">
+        <div class="fg"><label>Nome da Empresa *</label><input type="text" id="r-co" placeholder="Ex: Açougue do João"></div>
+        <div class="fg"><label>Segmento</label><select id="r-seg"><option value="Supermercado &amp; Açougue">Supermercado &amp; Açougue</option><option value="Açougue">Açougue</option><option value="Supermercado">Supermercado</option><option value="Mercearia">Mercearia</option><option value="Hortifrúti">Hortifrúti</option></select></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label>Nome do Responsável *</label><input type="text" id="r-nm" placeholder="Seu nome completo"></div>
+        <div class="fg"><label>E-mail *</label><input type="email" id="r-em" placeholder="seu@email.com"></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label>Senha * (mín. 6 caracteres)</label><div class="iw"><input type="password" id="r-pw" placeholder="••••••••"><button class="eye" onclick="togPw('r-pw',this)">👁</button></div></div>
+        <div class="fg"><label>Confirmar Senha *</label><input type="password" id="r-pw2" placeholder="••••••••"></div>
+      </div>
+      <div class="fr">
+        <div class="fg"><label>Slogan (opcional)</label><input type="text" id="r-sl" placeholder="Qualidade que você pode provar"></div>
+        <div class="fg"><label>Instagram/Redes (opcional)</label><input type="text" id="r-soc" placeholder="@seuacougue"></div>
+      </div>
+      <div class="fg"><label>Logomarca da Empresa (opcional)</label>
+        <div class="iua" id="logo-area" onclick="document.getElementById('logo-file').click()" style="min-height:100px;border-radius:10px">
+          <input type="file" id="logo-file" accept="image/*" style="display:none" onchange="handleLogoImg(event)">
+          <div class="iuph" id="logo-ph"><div class="iuico">🖼️</div><p>Clique para adicionar sua logomarca</p><small>PNG, JPG · Fundo transparente recomendado</small></div>
+          <div class="ipw" id="logo-prev" style="display:none;height:100px"><img id="logo-prev-img" alt="" style="object-fit:contain;background:#111"><button class="irm" onclick="rmLogo(event)">✕</button></div>
+        </div>
+      </div>
+      <div class="err-box" id="r-err"></div>
+      <button class="btn btn-g btn-w btn-lg" id="r-btn" onclick="doRegister()" style="margin-top:4px">🚀 Criar Empresa Gratuitamente</button>
+      <p class="sw-txt">Já tem conta? <a onclick="showScr('s-login')">Fazer login</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div class="screen" id="s-admin">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-top">
+      <span class="sb-logo">🥩</span>
+      <div style="flex:1;overflow:hidden"><div class="sbn" id="sb-co">MenuBoard Pro</div><div class="sbs" id="sb-seg">Sistema</div></div>
+      <button class="sb-tog" onclick="togSB()">☰</button>
+    </div>
+    <nav class="sb-nav">
+      <span class="ng">Principal</span>
+      <div class="ni on" onclick="goTab('dashboard',this)"><span class="ni-ico">📊</span><span class="nav-txt">Dashboard</span></div>
+      <div class="ni" onclick="goTab('products',this)"><span class="ni-ico">🛒</span><span class="nav-txt">Produtos</span><span class="nb" id="nb-p">0</span></div>
+      <div class="ni" onclick="goTab('categories',this)"><span class="ni-ico">🏷️</span><span class="nav-txt">Categorias</span></div>
+      <span class="ng">Display</span>
+      <div class="ni" onclick="goTab('mbconfig',this)"><span class="ni-ico">📺</span><span class="nav-txt">Menuboard</span></div>
+      <div class="ni" onclick="goTab('appearance',this)"><span class="ni-ico">🎨</span><span class="nav-txt">Aparência</span></div>
+      <div class="ni" onclick="goTab('narrator',this)"><span class="ni-ico">🎙️</span><span class="nav-txt">Narrador</span></div>
+      <span class="ng">Sistema</span>
+      <div class="ni" onclick="goTab('users',this)"><span class="ni-ico">👥</span><span class="nav-txt">Usuários</span></div>
+      <div class="ni" onclick="goTab('settings',this)"><span class="ni-ico">⚙️</span><span class="nav-txt">Configurações</span></div>
+    </nav>
+    <div class="sb-bot">
+      <div class="uav" id="sb-av">A</div>
+      <div style="flex:1;overflow:hidden;min-width:0"><div class="un" id="sb-un">Usuário</div><div class="ur">Admin</div></div>
+      <button class="b-out" onclick="doLogout()" title="Sair">⬅️</button>
+    </div>
+  </aside>
+  <main class="adm-main">
+    <header class="adm-hdr">
+      <div class="hl">
+        <button class="b-mob" onclick="togSB()">☰</button>
+        <div><h1 id="pg-tt">Dashboard</h1><p><span class="sdot"></span><span id="sync-txt">Sincronizado com Firebase</span></p></div>
+      </div>
+      <div class="hr">
+        <button class="btn btn-g" onclick="abrirMB()">📺 Abrir Menuboard</button>
+        <button class="btn btn-s btn-sm" onclick="doLogout()">Sair</button>
+      </div>
+    </header>
+    <!-- DASHBOARD -->
+    <div class="tab on" id="tab-dashboard">
+      <div class="sg">
+        <div class="sc"><div style="font-size:22px;margin-bottom:3px">📦</div><div class="sv" id="st-tot">0</div><div class="sl">Total Produtos</div></div>
+        <div class="sc go"><div style="font-size:22px;margin-bottom:3px">✅</div><div class="sv" id="st-act">0</div><div class="sl">Ativos</div></div>
+        <div class="sc gr"><div style="font-size:22px;margin-bottom:3px">🏷️</div><div class="sv" id="st-cat">0</div><div class="sl">Categorias</div></div>
+        <div class="sc bl"><div style="font-size:22px;margin-bottom:3px">👥</div><div class="sv" id="st-usr">1</div><div class="sl">Usuários</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px">
+        <div class="card"><div class="ct">🚀 Ações Rápidas</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:9px"><button class="btn btn-r btn-w" onclick="goTab('products');setTimeout(abrirModalProd,300)">➕ Produto</button><button class="btn btn-g btn-w" onclick="abrirMB()">📺 Menuboard</button><button class="btn btn-s btn-w" onclick="goTab('appearance')">🎨 Visual</button><button class="btn btn-s btn-w" onclick="goTab('narrator')">🎙️ Narrador</button></div></div>
+        <div class="card" style="grid-column:1/-1"><div class="ct">📦 Produtos Recentes</div><div id="dash-rec" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px"></div></div>
+      </div>
+    </div>
+    <!-- PRODUCTS -->
+    <div class="tab" id="tab-products">
+      <div class="ptb">
+        <div class="ptbl">
+          <div class="sbox">🔍<input id="ps" placeholder="Buscar..." oninput="renderGrid()"></div>
+          <select class="fsel" id="pfc" onchange="renderGrid()"><option value="">Todas categorias</option></select>
+          <select class="fsel" id="pfs" onchange="renderGrid()"><option value="">Todos status</option><option value="active">Ativos</option><option value="inactive">Inativos</option></select>
+        </div>
+        <button class="btn btn-r" onclick="abrirModalProd()">+ Novo Produto</button>
+      </div>
+      <div class="pg" id="pgrid"></div>
+      <div class="est" id="pest" style="display:none"><div class="est-ico">📦</div><h3>Nenhum produto ainda</h3><p>Adicione produtos para exibi-los no menuboard</p><button class="btn btn-r" onclick="abrirModalProd()">Adicionar Produto</button></div>
+    </div>
+    <!-- CATEGORIES -->
+    <div class="tab" id="tab-categories">
+      <div class="card"><div class="ct">🏷️ Gerenciar Categorias</div>
+        <div class="cf">
+          <input type="text" id="cat-nm" placeholder="Nome da categoria" style="width:180px">
+          <select id="cat-em"><option value="🥩">🥩 Carne</option><option value="🐷">🐷 Suínos</option><option value="🍗">🍗 Aves</option><option value="🐟">🐟 Peixes</option><option value="🍎">🍎 Frutas</option><option value="🥦">🥦 Verduras</option><option value="🧀">🧀 Laticínios</option><option value="🥤">🥤 Bebidas</option><option value="🍞">🍞 Padaria</option><option value="🥚">🥚 Ovos</option><option value="📦">📦 Outros</option></select>
+          <input type="color" id="cat-cl" value="#C0392B" style="width:38px;height:38px;border:none;border-radius:8px;cursor:pointer;padding:2px;background:none">
+          <button class="btn btn-r" onclick="addCat()">+ Adicionar</button>
+        </div>
+        <div class="cchips" id="cat-list"></div>
+      </div>
+    </div>
+    <!-- MENUBOARD CONFIG -->
+    <div class="tab" id="tab-mbconfig">
+      <div class="card"><div class="ct">📺 Modo de Exibição</div>
+        <div class="fr">
+          <div class="fg"><label>Modo</label><select id="mb-mode"><option value="board">🍖 Modo Açougue (colunas por categoria)</option><option value="hero">🎬 Modo Hero (produto em destaque)</option></select></div>
+          <div class="fg"><label>Segundos por slide</label><input type="number" id="mb-dur" value="10" min="4" max="60"></div>
+        </div>
+      </div>
+      <div class="card"><div class="ct">🏪 Informações do Display</div>
+        <div class="fr">
+          <div class="fg"><label>Nome exibido</label><input type="text" id="mb-store" placeholder="Nome da loja"></div>
+          <div class="fg"><label>Slogan</label><input type="text" id="mb-slogan" placeholder="Qualidade que você pode provar"></div>
+        </div>
+        <div class="fr">
+          <div class="fg"><label>Redes sociais</label><input type="text" id="mb-soc" placeholder="@suaconta"></div>
+          <div class="fg"><label>Mostrar relógio</label><label class="tog" style="margin-top:10px"><input type="checkbox" id="mb-clk" checked><span class="togtr"></span></label></div>
+        </div>
+        <div class="fg"><label>Selos de qualidade (separar por vírgula)</label><input type="text" id="mb-seals" value="Carne de Qualidade,Sempre Fresquinha,Procedência Garantida"></div>
+      </div>
+      <div class="card"><div class="ct">🥩 Oferta do Dia (Modo Açougue)</div>
+        <div class="fr">
+          <div class="fg"><label>Nome da oferta</label><input type="text" id="oft-nm" placeholder="Costela Bovina Ripa"></div>
+          <div class="fg"><label>Preço</label><input type="number" id="oft-pr" placeholder="24.90" step="0.01"></div>
+        </div>
+        <div class="fg"><label>Unidade</label><select id="oft-un"><option value="kg">por kg</option><option value="un">por unidade</option><option value="lt">por litro</option></select></div>
+        <div class="fg"><label>Foto da Oferta</label>
+          <div class="iua" id="oft-area" onclick="document.getElementById('oft-file').click()" style="min-height:120px">
+            <input type="file" id="oft-file" accept="image/*" style="display:none" onchange="handleOftImg(event)">
+            <div class="iuph" id="oft-ph"><div class="iuico">📷</div><p>Foto da oferta do dia</p></div>
+            <div class="ipw" id="oft-prev" style="display:none;height:120px"><img id="oft-prev-img" alt=""><button class="irm" onclick="rmOft(event)">✕</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="card"><div class="ct">🔁 Produtos no Display (Modo Hero)</div><div class="ol" id="order-list"></div></div>
+      <button class="btn btn-r" onclick="salvarMbCfg()">💾 Salvar Configurações</button>
+    </div>
+    <!-- APPEARANCE -->
+    <div class="tab" id="tab-appearance">
+      <div class="pvbar"><span style="font-size:13px;color:#555">Prévia ao vivo:</span>
+        <div class="pvmini" id="pv-mini"><div class="pvmini-bg" id="pv-bg"></div><div><div class="pvmini-nm" id="pv-nm">PICANHA PREMIUM</div><div class="pvmini-pr" id="pv-pr">R$ 89,90/kg</div></div></div>
+      </div>
+      <div class="apg">
+        <div class="card"><div class="ct">🎨 Paleta de Cores</div>
+          <div class="ci"><input type="color" id="c-bg" value="#0d0d0d" oninput="livePv()"><div class="cl-inf"><div class="cl-l">Fundo principal</div><div class="cl-h" id="h-bg">#0d0d0d</div></div></div>
+          <div class="ci"><input type="color" id="c-bg2" value="#1a0505" oninput="livePv()"><div class="cl-inf"><div class="cl-l">Fundo gradiente</div><div class="cl-h" id="h-bg2">#1a0505</div></div></div>
+          <div class="ci"><input type="color" id="c-acc" value="#C0392B" oninput="livePv()"><div class="cl-inf"><div class="cl-l">Cor destaque (cabeçalhos)</div><div class="cl-h" id="h-acc">#C0392B</div></div></div>
+          <div class="ci"><input type="color" id="c-gld" value="#D4A017" oninput="livePv()"><div class="cl-inf"><div class="cl-l">Cor dos preços</div><div class="cl-h" id="h-gld">#D4A017</div></div></div>
+          <div class="ci"><input type="color" id="c-txt" value="#FFFFFF" oninput="livePv()"><div class="cl-inf"><div class="cl-l">Cor do texto</div><div class="cl-h" id="h-txt">#FFFFFF</div></div></div>
+          <div style="margin-top:12px"><div style="font-size:10px;color:#2a2a2a;margin-bottom:7px;text-transform:uppercase;letter-spacing:1px">Temas prontos</div>
+            <div class="prow">
+              <button class="pb" style="background:linear-gradient(135deg,#0d0d0d,#1a0505)" onclick="applyTema('classic')" title="Açougue Clássico"></button>
+              <button class="pb" style="background:linear-gradient(135deg,#0a1628,#1a3a5c)" onclick="applyTema('navy')" title="Azul"></button>
+              <button class="pb" style="background:linear-gradient(135deg,#0d1a0d,#1a3a1a)" onclick="applyTema('forest')" title="Verde"></button>
+              <button class="pb" style="background:linear-gradient(135deg,#1a1200,#2d2000)" onclick="applyTema('gold')" title="Ouro"></button>
+              <button class="pb" style="background:#000" onclick="applyTema('black')" title="Preto"></button>
+              <button class="pb" style="background:linear-gradient(135deg,#0d0d1a,#16213e)" onclick="applyTema('night')" title="Noite"></button>
+            </div>
+          </div>
+          <button class="btn btn-r btn-w" style="margin-top:14px" onclick="salvarAppearance()">💾 Salvar Visual</button>
+        </div>
+        <div class="card"><div class="ct">🔤 Fonte do Menuboard</div><div class="fg2" id="font-grid"></div></div>
+        <div class="card"><div class="ct">✨ Efeitos Visuais</div>
+          <div class="fxl">
+            <div class="fxi"><div><div class="fxn">Efeito 3D nas imagens</div><div class="fxd">Perspectiva nas fotos dos produtos</div></div><label class="tog"><input type="checkbox" id="fx3d" checked><span class="togtr"></span></label></div>
+            <div class="fxi"><div><div class="fxn">Brilho dourado nos preços</div><div class="fxd">Glow nos valores exibidos</div></div><label class="tog"><input type="checkbox" id="fxglow" checked><span class="togtr"></span></label></div>
+            <div class="fxi"><div><div class="fxn">Gradiente animado</div><div class="fxd">Fundo dinâmico no menuboard</div></div><label class="tog"><input type="checkbox" id="fxgrad" checked><span class="togtr"></span></label></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- NARRATOR -->
+    <div class="tab" id="tab-narrator">
+      <div class="card"><div class="ct">🎙️ Narrador Humanizado</div>
+        <div class="nh">
+          <div style="display:flex;align-items:center;gap:9px"><div class="soundw" id="sw"><span></span><span></span><span></span><span></span><span></span></div><span id="narr-st" style="font-size:13px;color:#555">Pronto</span></div>
+          <div style="display:flex;align-items:center;gap:9px"><span style="font-size:13px;color:#555">Ativo</span><label class="tog"><input type="checkbox" id="narr-on" checked><span class="togtr"></span></label></div>
+        </div>
+        <div class="fr" style="margin-top:13px">
+          <div class="fg"><label>Voz</label><select id="voice-sel" style="background:#0a0a0a;border:1px solid #222;color:#ddd;padding:9px;border-radius:8px;font-size:13px;width:100%"></select></div>
+          <div class="fg"><label>Velocidade: <span id="rl">0.82</span></label><input type="range" class="slider" id="narr-rt" min="0.5" max="1.5" step="0.02" value="0.82" oninput="document.getElementById('rl').textContent=this.value"></div>
+        </div>
+        <div class="fr">
+          <div class="fg"><label>Tom: <span id="pl">1.05</span></label><input type="range" class="slider" id="narr-pt" min="0.5" max="1.8" step="0.05" value="1.05" oninput="document.getElementById('pl').textContent=this.value"></div>
+          <div class="fg"><label>Volume: <span id="vl">1.0</span></label><input type="range" class="slider" id="narr-vl" min="0" max="1" step="0.05" value="1" oninput="document.getElementById('vl').textContent=this.value"></div>
+        </div>
+        <div style="display:flex;gap:9px;margin-top:12px;flex-wrap:wrap">
+          <button class="btn btn-s" onclick="testNarr()">🔊 Testar Narrador</button>
+          <button class="btn btn-d" onclick="pararNarr()">⏹ Parar</button>
+          <button class="btn btn-r" onclick="salvarNarr()">💾 Salvar</button>
+        </div>
+      </div>
+      <div class="card"><div class="ct">📝 Frases do Narrador</div>
+        <p class="cdesc">O narrador escolhe uma frase aleatória para cada produto. Use variáveis para personalizar.</p>
+        <div class="vcs"><span class="vc">{nome}</span><span class="vc">{preco}</span><span class="vc">{unidade}</span><span class="vc">{descricao}</span><span class="vc">{categoria}</span></div>
+        <div class="phl" id="ph-list"></div>
+        <button class="btn btn-s" style="margin-top:11px" onclick="addFrase()">+ Adicionar Frase</button>
+      </div>
+    </div>
+    <!-- USERS -->
+    <div class="tab" id="tab-users">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:14px"><button class="btn btn-r" onclick="abrirModalUser()">+ Novo Usuário</button></div>
+      <div class="card" style="padding:0;overflow:hidden"><table class="dtbl"><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th>Ações</th></tr></thead><tbody id="users-tb"></tbody></table></div>
+    </div>
+    <!-- SETTINGS -->
+    <div class="tab" id="tab-settings">
+      <div class="card"><div class="ct">🏪 Dados da Empresa</div>
+        <div class="fg"><label>Logomarca Atual</label>
+          <div class="iua" id="set-logo-area" onclick="document.getElementById('set-logo-file').click()" style="min-height:90px">
+            <input type="file" id="set-logo-file" accept="image/*" style="display:none" onchange="handleSetLogoImg(event)">
+            <div class="iuph" id="set-logo-ph"><div class="iuico">🖼️</div><p>Clique para alterar a logomarca</p></div>
+            <div class="ipw" id="set-logo-prev" style="display:none;height:90px"><img id="set-logo-prev-img" alt="" style="object-fit:contain;background:#111"><button class="irm" onclick="rmSetLogo(event)">✕</button></div>
+          </div>
+        </div>
+        <div class="fr">
+          <div class="fg"><label>Nome da Empresa</label><input type="text" id="set-co" placeholder="Nome da empresa"></div>
+          <div class="fg"><label>Segmento</label><select id="set-seg"><option value="Supermercado &amp; Açougue">Supermercado &amp; Açougue</option><option value="Açougue">Açougue</option><option value="Supermercado">Supermercado</option><option value="Mercearia">Mercearia</option><option value="Hortifrúti">Hortifrúti</option></select></div>
+        </div>
+        <div class="fr">
+          <div class="fg"><label>Slogan</label><input type="text" id="set-sl" placeholder="Qualidade que você pode provar"></div>
+          <div class="fg"><label>Redes Sociais</label><input type="text" id="set-soc" placeholder="@seuacougue"></div>
+        </div>
+        <button class="btn btn-r" onclick="salvarSettings()">💾 Salvar</button>
+      </div>
+      <div class="card" style="border-color:rgba(192,57,43,.2)"><div class="ct" style="color:#e74c3c">⚠️ Zona de Perigo</div><p class="cdesc">Ação irreversível. Todos os produtos serão removidos permanentemente.</p><button class="btn btn-d" onclick="limparProdutos()">🗑️ Limpar Todos os Produtos</button></div>
+    </div>
+  </main>
+</div>
+
+<!-- MENUBOARD -->
+<div id="s-mb">
+  <div class="mb-hdr">
+    <div class="mb-brand"><span class="mb-bico" id="mb-logo-disp">🥩</span><div><div class="mb-bnm" id="mb-st-d">MENUBOARD PRO</div><div class="mb-bsl" id="mb-sl-d">Qualidade que você pode provar</div></div></div>
+    <div class="mb-hr">
+      <div><div class="mb-clk" id="mb-clk-d"></div><div class="mb-dt" id="mb-dt-d"></div></div>
+      <div class="mb-np" id="mb-np"><div class="mb-bars" id="mb-bars"><span></span><span></span><span></span><span></span><span></span></div><span id="mb-nl">Narrador</span></div>
+    </div>
+  </div>
+  <div class="mb-stage" id="mb-stage"></div>
+  <div class="mb-bot" id="mb-bot" style="display:none"><div class="mb-dots" id="mb-dots"></div><div class="mb-pw"><div class="mb-pb" id="mb-pb"></div></div></div>
+  <button class="mb-exit" onclick="fecharMB()">✕ Fechar</button>
+</div>
+
+<!-- MODAL PRODUTO -->
+<div class="movo" id="mod-prod">
+  <div class="modal lg">
+    <div class="mhdr"><span class="mtitle" id="mod-prod-tt">Novo Produto</span><button class="mcls" onclick="fecharModalProd()">✕</button></div>
+    <div class="mbody">
+      <div class="m2">
+        <div>
+          <div class="fg"><label>Nome *</label><input type="text" id="p-nm" placeholder="Ex: Picanha Especial"></div>
+          <div class="fr"><div class="fg"><label>Preço (R$) *</label><input type="number" id="p-pr" step="0.01" min="0" placeholder="89.90"></div><div class="fg"><label>Unidade</label><select id="p-un"><option value="kg">por kg</option><option value="un">por unidade</option><option value="cx">por caixa</option><option value="pct">por pacote</option><option value="lt">por litro</option><option value="dz">por dúzia</option><option value="g">por 100g</option></select></div></div>
+          <div class="fg"><label>Categoria</label><select id="p-cat"></select></div>
+          <div class="fg"><label>Descrição</label><textarea id="p-ds" placeholder="Detalhe o produto para o narrador..."></textarea></div>
+          <div class="fr"><div class="fg"><label>Destaque</label><select id="p-hl"><option value="">Nenhum</option><option value="🔥 Oferta">🔥 Oferta</option><option value="✨ Novo">✨ Novo</option><option value="⭐ Especial">⭐ Especial</option><option value="📅 Da Semana">📅 Da Semana</option></select></div><div class="fg"><label>Status</label><select id="p-st"><option value="active">✅ Ativo</option><option value="inactive">⏸ Inativo</option></select></div></div>
+          <div class="fg"><label>Ordem no display (0 = auto)</label><input type="number" id="p-ord" value="0" min="0"></div>
+        </div>
+        <div>
+          <div class="fg"><label>Foto do Produto</label>
+            <div class="iua" id="p-img-area" onclick="document.getElementById('p-img-file').click()">
+              <input type="file" id="p-img-file" accept="image/*" style="display:none" onchange="handleProdImg(event)">
+              <div class="iuph" id="p-img-ph"><div class="iuico">📷</div><p>Clique para adicionar foto</p><small>JPG, PNG, WebP · Até 20MB · Alta qualidade preservada</small></div>
+              <div class="ipw" id="p-img-pw" style="display:none"><img id="p-img-pv" alt=""><button class="irm" onclick="rmProdImg(event)">✕</button></div>
+            </div>
+          </div>
+          <div id="p-img-ctrls" style="display:none;margin-top:11px">
+            <div class="icr"><label>Zoom <span id="lz">100%</span></label><input type="range" class="slider" id="iz" min="80" max="250" value="100" oninput="updImg()"></div>
+            <div class="icr"><label>Pos. Horizontal <span id="lpx">50%</span></label><input type="range" class="slider" id="ipx" min="0" max="100" value="50" oninput="updImg()"></div>
+            <div class="icr"><label>Pos. Vertical <span id="lpy">50%</span></label><input type="range" class="slider" id="ipy" min="0" max="100" value="50" oninput="updImg()"></div>
+            <div class="icr"><label>Brilho <span id="lb">100%</span></label><input type="range" class="slider" id="ib" min="40" max="180" value="100" oninput="updImg()"></div>
+            <div class="icr"><label>Contraste <span id="lc">100%</span></label><input type="range" class="slider" id="ic" min="50" max="180" value="100" oninput="updImg()"></div>
+            <div class="icr"><label>Saturação <span id="ls">100%</span></label><input type="range" class="slider" id="is" min="0" max="200" value="100" oninput="updImg()"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mfoot"><button class="btn btn-s" onclick="fecharModalProd()">Cancelar</button><button class="btn btn-r" onclick="salvarProd()" id="save-btn">💾 Salvar Produto</button></div>
+  </div>
+</div>
+
+<!-- MODAL USER -->
+<div class="movo" id="mod-user">
+  <div class="modal">
+    <div class="mhdr"><span class="mtitle">Novo Usuário</span><button class="mcls" onclick="fecharModalUser()">✕</button></div>
+    <div class="mbody">
+      <div class="fg"><label>Nome</label><input type="text" id="u-nm" placeholder="João Silva"></div>
+      <div class="fg"><label>E-mail</label><input type="email" id="u-em" placeholder="joao@email.com"></div>
+      <div class="fg"><label>Senha temporária (mín. 6 chars)</label><input type="password" id="u-pw" placeholder="••••••••"></div>
+      <div class="fg"><label>Perfil</label><select id="u-rl"><option value="admin">Administrador</option><option value="operator">Operador</option><option value="viewer">Visualizador</option></select></div>
+    </div>
+    <div class="mfoot"><button class="btn btn-s" onclick="fecharModalUser()">Cancelar</button><button class="btn btn-r" onclick="salvarUser()">Criar Usuário</button></div>
+  </div>
+</div>
+<div class="tw" id="tw"></div>
+<!-- Firebase SDKs — carregamento dinâmico garantido -->
+<script>
+(function(){
+  var loaded = 0;
+  var scripts = [
+    'https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js',
+    'https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js',
+    'https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js'
+  ];
+  function showErr(msg){
+    var el=document.getElementById('loading-err');
+    var sm=document.getElementById('spin-msg');
+    if(sm)sm.textContent='Erro';
+    if(el){el.style.display='block';el.innerHTML=msg;}
+  }
+  function onLoad(){
+    loaded++;
+    if(loaded===scripts.length){
+      // All Firebase scripts loaded — now run the app
+      if(typeof firebase==='undefined'){
+        showErr('❌ Firebase não carregou. Verifique a internet.<br><br><button onclick="location.reload()" style="background:#C0392B;color:#fff;border:none;padding:10px 20px;border-radius:8px;cursor:pointer">🔄 Tentar Novamente</button>');
+        return;
+      }
+      iniciarApp();
+    }
+  }
+  function onError(url){
+    showErr('❌ Falha ao carregar: '+url+'<br>Verifique a internet.<br><br><button onclick="location.reload()" style="background:#C0392B;color:#fff;border:none;padding:10px 20px;border-radius:8px;cursor:pointer">🔄 Tentar Novamente</button>');
+  }
+  // Inject scripts sequentially
+  function loadNext(i){
+    if(i>=scripts.length)return;
+    var s=document.createElement('script');
+    s.src=scripts[i];
+    s.onload=function(){onLoad();loadNext(i+1);}; // load sequentially
+    s.onerror=function(){onError(scripts[i]);};
+    document.head.appendChild(s);
+  }
+  // Wait for DOM then load
+  if(document.readyState==='loading'){
+    document.addEventListener('DOMContentLoaded',function(){loadNext(0);});
+  }else{
+    loadNext(0);
+  }
+  // Timeout 15s
+  setTimeout(function(){
+    if(loaded<scripts.length){
+      showErr('⏱️ Carregamento muito lento. Verifique a internet.<br><br><button onclick="location.reload()" style="background:#C0392B;color:#fff;border:none;padding:10px 20px;border-radius:8px;cursor:pointer">🔄 Tentar Novamente</button>');
+    }
+  },15000);
+})();
+</script>
+<script>
+function iniciarApp(){
+// ═══════════════════════════════════════════
+// ESTADO GLOBAL
+
+// ═══════════════════════════════════════════
+var CID=null,CDATA={},produtos=[],categorias=[],aparencia={},mbCfg={},narrCfg={},narrFrases=[],editId=null,prodImg='',prodImgSt={},oftImg='',mbTimer=null,mbIdx=0,mbProds=[],synth=window.speechSynthesis,vozes=[],unsubProd=null;
+var db,auth,app;
+
+// ═══════════════════════════════════════════
+// FIREBASE — CONFIG E CONEXÃO
+// ═══════════════════════════════════════════
+function initFB(cfg){
+  try{
+    if(firebase.apps.length)firebase.apps.forEach(a=>a.delete());
+    app=firebase.initializeApp(cfg);
+    auth=firebase.auth();
+    db=firebase.firestore();
+    return true;
+  }catch(e){console.error('Firebase init error:',e);return false;}
+}
+
+window.conectarFirebase=function(){
+  var raw=g('fb-in').value.trim();
+  var cfg;
+  try{cfg=JSON.parse(raw);}catch(e){setErr('setup-err','JSON inválido. Copie o objeto firebaseConfig exatamente como aparece no console do Firebase.');return;}
+  if(!cfg.apiKey||!cfg.projectId){setErr('setup-err','Configuração incompleta. Verifique se copiou todos os campos.');return;}
+  if(initFB(cfg)){
+    localStorage.setItem('mbpro_fb',JSON.stringify(cfg));
+    g('setup-overlay').classList.remove('show');
+    iniciarAuth();
+    toast('Firebase conectado com sucesso! 🎉');
+  }else{
+    setErr('setup-err','Erro ao conectar. Verifique as credenciais e tente novamente.');
+  }
+};
+
+function iniciarAuth(){
+  // Connection test first
+  setText('spin-msg','Conectando...');
+  auth.onAuthStateChanged(async function(user){
+    ocultarLoading();
+    if(user){
+      var cid=localStorage.getItem('mbpro_cid');
+      if(cid){
+        var snap=await db.collection('companies').doc(cid).get();
+        if(snap.exists&&snap.data().ownerId===user.uid){await iniciarApp(user,cid,snap.data());return;}
+      }
+      // buscar empresa pelo uid
+      var q=await db.collection('companies').where('ownerId','==',user.uid).get();
+      if(!q.empty){var d=q.docs[0];localStorage.setItem('mbpro_cid',d.id);await iniciarApp(user,d.id,d.data());}
+      else{showScr('s-land');}
+    }else{showScr('s-land');}
+  });
+}
+
+// ═══════════════════════════════════════════
+// BOOT DO APP
+// ═══════════════════════════════════════════
+async function iniciarApp(user,cid,cdata){
+  CID=cid;CDATA=cdata||{};
+  await Promise.all([carregarCats(),carregarApearance(),carregarMbCfg(),carregarNarrCfg(),carregarNarrFrases()]);
+  // Realtime products
+  if(unsubProd)unsubProd();
+  unsubProd=db.collection('companies').doc(CID).collection('products').onSnapshot(function(snap){
+    produtos=snap.docs.map(function(d){return Object.assign({id:d.id},d.data());});
+    produtos.sort(function(a,b){return((a.order||0)-(b.order||0))||((a.name||'').localeCompare(b.name||''));});
+    onProdutos();
+  });
+  // UI
+  setText('sb-co',CDATA.company||'Minha Empresa');
+  setText('sb-seg',CDATA.segment||'');
+  setText('sb-un',(user.displayName||user.email||'').split('@')[0]);
+  setText('sb-av',(user.displayName||user.email||'A').charAt(0).toUpperCase());
+  setVal('set-co',CDATA.company);setVal('set-seg',CDATA.segment);setVal('set-sl',CDATA.slogan);setVal('set-soc',CDATA.social);
+  // Load logo
+  if(CDATA.logo){setLogoImg=CDATA.logo;g('set-logo-prev').style.display='block';g('set-logo-ph').style.display='none';g('set-logo-prev-img').src=CDATA.logo;applyLogo(CDATA.logo);}
+  setVal('mb-store',CDATA.company);setVal('mb-slogan',CDATA.slogan);setVal('mb-soc',CDATA.social);
+  aplicarAparencia();carregarFontes();initVozes();renderFrases();renderCatSels();
+  showScr('s-admin');
+  g('fb-st').textContent='✅ Firebase conectado · '+CDATA.company;
+}
+
+// ═══════════════════════════════════════════
+// CATEGORIAS
+// ═══════════════════════════════════════════
+async function carregarCats(){
+  var snap=await db.collection('companies').doc(CID).get();
+  categorias=snap.data()&&snap.data().categories?snap.data().categories:defCats();
+  renderCatList();renderCatSels();
+}
+function defCats(){return[{name:'Bovinos',emoji:'🥩',color:'#C0392B'},{name:'Suínos',emoji:'🐷',color:'#e67e22'},{name:'Aves',emoji:'🍗',color:'#f39c12'},{name:'Frutas',emoji:'🍎',color:'#27ae60'},{name:'Laticínios',emoji:'🧀',color:'#3498db'},{name:'Bebidas',emoji:'🥤',color:'#9b59b6'},{name:'Padaria',emoji:'🍞',color:'#e67e22'},{name:'Outros',emoji:'📦',color:'#7f8c8d'}];}
+async function saveCats(){await db.collection('companies').doc(CID).update({categories:categorias});}
+window.addCat=async function(){
+  var nm=val('cat-nm').trim();if(!nm)return;
+  var em=val('cat-em'),cl=val('cat-cl');
+  if(categorias.find(function(c){return c.name.toLowerCase()===nm.toLowerCase();})){toast('Categoria já existe.','e');return;}
+  categorias.push({name:nm,emoji:em,color:cl});
+  await saveCats();g('cat-nm').value='';renderCatList();renderCatSels();toast('Categoria adicionada!');
+};
+window.delCat=async function(i){if(!confirm('Remover categoria?'))return;categorias.splice(i,1);await saveCats();renderCatList();renderCatSels();};
+function renderCatList(){var e=g('cat-list');if(!e)return;e.innerHTML=categorias.map(function(c,i){return'<div class="cc" style="border-color:'+c.color+'44;color:'+c.color+'">'+c.emoji+' '+c.name+'<button class="ccd" onclick="delCat('+i+')">✕</button></div>';}).join('');}
+function renderCatSels(){['p-cat','pfc'].forEach(function(id){var e=g(id);if(!e)return;var first=id==='pfc'?'<option value="">Todas categorias</option>':'';e.innerHTML=first+categorias.map(function(c){return'<option value="'+c.name+'">'+c.emoji+' '+c.name+'</option>';}).join('');});}
+function getCat(nm){return categorias.find(function(c){return c.name===nm;})||{name:nm,emoji:'📦',color:'#888'};}
+
+// ═══════════════════════════════════════════
+// PRODUTOS
+// ═══════════════════════════════════════════
+function onProdutos(){renderGrid();renderDashRec();renderOrder();updStats();g('nb-p').textContent=produtos.filter(function(p){return p.status==='active';}).length;}
+function updStats(){setText('st-tot',produtos.length);setText('st-act',produtos.filter(function(p){return p.status==='active';}).length);setText('st-cat',[...new Set(produtos.map(function(p){return p.category;}))].length);}
+function renderGrid(){
+  var gr=g('pgrid'),em=g('pest');
+  var q=(val('ps')||'').toLowerCase(),cat=val('pfc'),st=val('pfs');
+  var lista=produtos.filter(function(p){return(!q||((p.name||'').toLowerCase().includes(q))||((p.desc||'').toLowerCase().includes(q)))&&(!cat||p.category===cat)&&(!st||p.status===st);});
+  em.style.display=lista.length?'none':'block';
+  gr.innerHTML=lista.map(function(p){
+    var c=getCat(p.category);
+    var ig=p.img?'<img src="'+p.img+'" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;object-position:'+(p.is&&p.is.px?p.is.px:50)+'% '+(p.is&&p.is.py?p.is.py:50)+'%;filter:brightness('+(p.is&&p.is.b?(p.is.b/100):1)+') contrast('+(p.is&&p.is.c?(p.is.c/100):1)+') saturate('+(p.is&&p.is.sat?(p.is.sat/100):1)+')" alt="">'
+    :'<span>'+c.emoji+'</span>';
+    return '<div class="pc"><div class="pci">'+ig+'</div><div class="pcb"><div class="ptag" style="background:'+c.color+'22;color:'+c.color+'">'+c.emoji+' '+(p.category||'Outros')+'</div>'+(p.highlight?'<div class="hlb">'+p.highlight+'</div>':'')+'<div class="pcn">'+p.name+'</div><div class="pcp">R$ '+fp(p.price)+' <span class="pcu">/'+p.unit+'</span></div><span class="bdg '+(p.status==='active'?'bon':'boff')+'">'+(p.status==='active'?'✅ Ativo':'⏸ Inativo')+'</span><div class="pca"><button class="btn btn-s btn-sm" onclick="editarProd(\''+p.id+'\')">✏️</button><button class="btn btn-d btn-sm" onclick="deletarProd(\''+p.id+'\')">🗑️</button></div></div></div>';
+  }).join('');
+}
+function renderDashRec(){var e=g('dash-rec');if(!e)return;var r=produtos.slice(0,6);if(!r.length){e.innerHTML='<div style="color:#333;font-size:13px">Nenhum produto ainda.</div>';return;}e.innerHTML=r.map(function(p){var c=getCat(p.category);return'<div style="background:#0f0f0f;border:1px solid #181818;border-radius:8px;overflow:hidden"><div style="height:68px;background:#111;display:flex;align-items:center;justify-content:center;font-size:26px;position:relative;overflow:hidden">'+(p.img?'<img src="'+p.img+'" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0">':c.emoji)+'</div><div style="padding:7px"><div style="font-size:11px;color:#bbb;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+p.name+'</div><div style="font-family:\'Oswald\',sans-serif;font-size:13px;color:var(--gold)">R$ '+fp(p.price)+'</div></div></div>';}).join('');}
+function renderOrder(){var e=g('order-list');if(!e)return;var a=produtos.filter(function(p){return p.status==='active';});e.innerHTML=a.map(function(p,i){var c=getCat(p.category);return'<div class="oi"><span class="onum">'+(i+1)+'</span><span>'+c.emoji+'</span><span class="onm">'+p.name+'</span><span class="ptag" style="background:'+c.color+'22;color:'+c.color+';font-size:10px">'+p.category+'</span><span class="opr">R$ '+fp(p.price)+'/'+p.unit+'</span></div>';}).join('')||'<div style="color:#333;padding:12px;font-size:13px">Nenhum produto ativo.</div>';}
+
+// ─── MODAL PRODUTO ───
+window.abrirModalProd=function(){editId=null;prodImg='';prodImgSt={};['p-nm','p-ds'].forEach(function(id){setVal(id,'');});['p-pr','p-ord'].forEach(function(id){setVal(id,'');});setVal('p-un','kg');setVal('p-hl','');setVal('p-st','active');limparImgProd();resetSliders();setText('mod-prod-tt','Novo Produto');abrirModal('mod-prod');};
+window.editarProd=function(id){var p=produtos.find(function(x){return x.id===id;});if(!p)return;editId=id;prodImg=p.img||'';prodImgSt=p.is?Object.assign({},p.is):{};setVal('p-nm',p.name);setVal('p-pr',p.price);setVal('p-un',p.unit||'kg');setVal('p-cat',p.category);setVal('p-ds',p.desc||'');setVal('p-hl',p.highlight||'');setVal('p-st',p.status||'active');setVal('p-ord',p.order||0);if(p.img){mostrarPrevImg(p.img);g('p-img-ctrls').style.display='block';restSliders(p.is||{});}else{limparImgProd();}setText('mod-prod-tt','Editar Produto');abrirModal('mod-prod');};
+window.fecharModalProd=function(){fecharModal('mod-prod');};
+window.salvarProd=async function(){
+  var nm=val('p-nm').trim(),pr=parseFloat(val('p-pr'));
+  if(!nm||isNaN(pr)){toast('Preencha nome e preço.','e');return;}
+  var btn=g('save-btn');btn.disabled=true;btn.textContent='⏳ Salvando...';
+  try{
+    var d={name:nm,price:pr,unit:val('p-un'),category:val('p-cat'),desc:val('p-ds'),highlight:val('p-hl'),status:val('p-st'),order:parseInt(val('p-ord'))||0,img:prodImg,is:Object.assign({},prodImgSt),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+    if(editId){await db.collection('companies').doc(CID).collection('products').doc(editId).update(d);toast('Produto atualizado! ✅');}
+    else{d.createdAt=firebase.firestore.FieldValue.serverTimestamp();await db.collection('companies').doc(CID).collection('products').add(d);toast('Produto salvo! 🎉');}
+    fecharModalProd();
+  }catch(e){
+    console.error(e);
+    toast('Erro ao salvar: '+e.message,'e');
+  }
+  btn.disabled=false;btn.textContent='💾 Salvar Produto';
+};
+window.deletarProd=async function(id){if(!confirm('Remover produto?'))return;await db.collection('companies').doc(CID).collection('products').doc(id).delete();toast('Produto removido.');};
+window.limparProdutos=async function(){if(!confirm('Remover TODOS os produtos?'))return;var snap=await db.collection('companies').doc(CID).collection('products').get();await Promise.all(snap.docs.map(function(d){return d.ref.delete();}));toast('Todos removidos.');};
+
+// ─── IMAGENS ───
+// Smart image compression - high quality, small size
+function compressImg(file, maxW, maxH, quality, cb){
+  var reader=new FileReader();
+  reader.onload=function(e){
+    var img=new Image();
+    img.onload=function(){
+      var w=img.width,h=img.height;
+      // Keep aspect ratio
+      if(w>maxW){h=Math.round(h*maxW/w);w=maxW;}
+      if(h>maxH){w=Math.round(w*maxH/h);h=maxH;}
+      var canvas=document.createElement('canvas');
+      canvas.width=w;canvas.height=h;
+      var ctx=canvas.getContext('2d');
+      // High quality rendering
+      ctx.imageSmoothingEnabled=true;
+      ctx.imageSmoothingQuality='high';
+      ctx.drawImage(img,0,0,w,h);
+      cb(canvas.toDataURL('image/jpeg',quality));
+    };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+window.handleProdImg=function(e){
+  var f=e.target.files[0];if(!f)return;
+  if(f.size>20*1024*1024){toast('Imagem muito grande (máx 20MB).','e');return;}
+  var btn=g('save-btn');
+  // Show preview immediately at full quality
+  var previewReader=new FileReader();
+  previewReader.onload=function(ev){
+    mostrarPrevImg(ev.target.result);
+    resetSliders();
+  };
+  previewReader.readAsDataURL(f);
+  // Compress smartly: 1600px wide, 0.92 quality = visually identical but small
+  compressImg(f, 1600, 1600, 0.92, function(compressed){
+    prodImg=compressed;
+  });
+};
+function mostrarPrevImg(src){g('p-img-pw').style.display='block';g('p-img-ph').style.display='none';g('p-img-pv').src=src;g('p-img-ctrls').style.display='block';}
+function limparImgProd(){prodImg='';g('p-img-pw').style.display='none';g('p-img-ph').style.display='flex';g('p-img-ctrls').style.display='none';g('p-img-pv').src='';}
+window.rmProdImg=function(e){e.stopPropagation();limparImgProd();};
+function resetSliders(){['iz','ipx','ipy','ib','ic','is'].forEach(function(id){var e=g(id);if(e)e.value=(id==='iz'||id==='ib'||id==='ic'||id==='is')?100:50;});updImg();}
+function restSliders(s){setVal('iz',s.z||100);setVal('ipx',s.px||50);setVal('ipy',s.py||50);setVal('ib',s.b||100);setVal('ic',s.c||100);setVal('is',s.sat||100);updImg();}
+window.updImg=function(){var z=val('iz')||100,px=val('ipx')||50,py=val('ipy')||50,b=val('ib')||100,c=val('ic')||100,sat=val('is')||100;setText('lz',z+'%');setText('lpx',px+'%');setText('lpy',py+'%');setText('lb',b+'%');setText('lc',c+'%');setText('ls',sat+'%');var img=g('p-img-pv');if(img){img.style.transform='scale('+z/100+')';img.style.objectPosition=px+'% '+py+'%';img.style.filter='brightness('+b/100+') contrast('+c/100+') saturate('+sat/100+')';}prodImgSt={z:+z,px:+px,py:+py,b:+b,c:+c,sat:+sat};};
+window.handleOftImg=function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(ev){oftImg=ev.target.result;g('oft-prev').style.display='block';g('oft-ph').style.display='none';g('oft-prev-img').src=oftImg;};r.readAsDataURL(f);};
+window.rmOft=function(e){e.stopPropagation();oftImg='';g('oft-prev').style.display='none';g('oft-ph').style.display='flex';};
+
+// ═══════════════════════════════════════════
+// APARÊNCIA
+// ═══════════════════════════════════════════
+async function carregarApearance(){var s=await db.collection('companies').doc(CID).collection('config').doc('appearance').get();aparencia=s.exists?s.data():{bg:'#0d0d0d',bg2:'#1a0505',accent:'#C0392B',gold:'#D4A017',text:'#ffffff',font:'Oswald',fx3d:true,fxGlow:true,fxGrad:true};}
+function aplicarAparencia(){
+  var a=aparencia;
+  setCss('--mb-bg',a.bg||'#0d0d0d');setCss('--mb-bg2',a.bg2||'#1a0505');setCss('--mb-accent',a.accent||'#C0392B');setCss('--mb-gold',a.gold||'#D4A017');setCss('--mb-text',a.text||'#ffffff');setCss('--mb-font',"'"+(a.font||'Oswald')+"'");
+  setClrIn('c-bg',a.bg);setClrIn('c-bg2',a.bg2);setClrIn('c-acc',a.accent);setClrIn('c-gld',a.gold);setClrIn('c-txt',a.text);
+  setText('h-bg',a.bg||'');setText('h-bg2',a.bg2||'');setText('h-acc',a.accent||'');setText('h-gld',a.gold||'');setText('h-txt',a.text||'');
+  var f3=g('fx3d');if(f3)f3.checked=a.fx3d!==false;
+  var fg=g('fxglow');if(fg)fg.checked=a.fxGlow!==false;
+  var fgr=g('fxgrad');if(fgr)fgr.checked=a.fxGrad!==false;
+  livePv();
+}
+window.livePv=function(){
+  var bg=val('c-bg')||'#0d0d0d',bg2=val('c-bg2')||'#1a0505',gld=val('c-gld')||'#D4A017';
+  ['bg','bg2','acc','gld','txt'].forEach(function(k){var h=g('h-'+k),e=g('c-'+k);if(h&&e)h.textContent=e.value;});
+  var pm=g('pv-bg');if(pm)pm.style.background='linear-gradient(135deg,'+bg+','+bg2+')';
+  var pp=g('pv-pr');if(pp)pp.style.color=gld;
+  var sel=document.querySelector('.fo.on');
+  var fn=sel?sel.dataset.font:'Oswald';
+  var pn=g('pv-nm');if(pn)pn.style.fontFamily="'"+fn+"',sans-serif";
+};
+window.salvarAppearance=async function(){
+  var sel=document.querySelector('.fo.on');
+  aparencia={bg:val('c-bg'),bg2:val('c-bg2'),accent:val('c-acc'),gold:val('c-gld'),text:val('c-txt'),font:sel?sel.dataset.font:'Oswald',fx3d:chk('fx3d'),fxGlow:chk('fxglow'),fxGrad:chk('fxgrad')};
+  await db.collection('companies').doc(CID).collection('config').doc('appearance').set(aparencia);
+  aplicarAparencia();toast('Visual salvo! 🎨');
+};
+window.applyTema=function(nm){
+  var p={classic:{bg:'#0d0d0d',bg2:'#1a0505',acc:'#C0392B',gld:'#D4A017',txt:'#ffffff'},navy:{bg:'#0a1628',bg2:'#0d1f3c',acc:'#2980b9',gld:'#f1c40f',txt:'#ffffff'},forest:{bg:'#0d1a0d',bg2:'#122012',acc:'#27ae60',gld:'#f0b429',txt:'#ffffff'},gold:{bg:'#1a1200',bg2:'#2d2000',acc:'#D4A017',gld:'#f0c040',txt:'#ffffff'},black:{bg:'#000',bg2:'#0a0a0a',acc:'#e74c3c',gld:'#fff',txt:'#ffffff'},night:{bg:'#0d0d1a',bg2:'#16213e',acc:'#8e44ad',gld:'#3498db',txt:'#ffffff'}};
+  var t=p[nm];if(!t)return;setClrIn('c-bg',t.bg);setClrIn('c-bg2',t.bg2);setClrIn('c-acc',t.acc);setClrIn('c-gld',t.gld);setClrIn('c-txt',t.txt);setText('h-bg',t.bg);setText('h-bg2',t.bg2);setText('h-acc',t.acc);setText('h-gld',t.gld);setText('h-txt',t.txt);livePv();
+};
+function carregarFontes(){
+  var fonts=[{n:'Oswald',l:'Oswald — Impacto moderno'},{n:'Bebas Neue',l:'Bebas Neue — Display forte'},{n:'Barlow Condensed',l:'Barlow Condensed — Dinâmico'},{n:'Montserrat',l:'Montserrat — Limpo'},{n:'Playfair Display',l:'Playfair Display — Elegante'},{n:'Raleway',l:'Raleway — Sofisticado'}];
+  var gr=g('font-grid');if(!gr)return;
+  gr.innerHTML=fonts.map(function(f){return'<div class="fo'+(f.n===aparencia.font?' on':'')+'" data-font="'+f.n+'" onclick="selFont(this,\''+f.n+'\')"><div class="fp" style="font-family:\''+f.n+'\'">'+( CDATA.company||'AÇOUGUE PRO')+'</div><div class="fn">'+f.l+'</div></div>';}).join('');
+}
+window.selFont=function(el,f){document.querySelectorAll('.fo').forEach(function(o){o.classList.remove('on');});el.classList.add('on');setCss('--mb-font',"'"+f+"'");livePv();};
+
+// ═══════════════════════════════════════════
+// MENUBOARD CONFIG
+// ═══════════════════════════════════════════
+async function carregarMbCfg(){
+  var s=await db.collection('companies').doc(CID).collection('config').doc('menuboard').get();
+  if(s.exists){mbCfg=s.data();setVal('mb-dur',mbCfg.duration||10);setVal('mb-mode',mbCfg.mode||'board');setVal('mb-store',mbCfg.storeName||CDATA.company);setVal('mb-slogan',mbCfg.slogan||CDATA.slogan);setVal('mb-soc',mbCfg.social||CDATA.social);setVal('mb-seals',(mbCfg.seals||[]).join(','));setVal('oft-nm',mbCfg.oftName);setVal('oft-pr',mbCfg.oftPrice);setVal('oft-un',mbCfg.oftUnit||'kg');oftImg=mbCfg.oftImg||'';if(oftImg){g('oft-prev').style.display='block';g('oft-ph').style.display='none';g('oft-prev-img').src=oftImg;}var ck=g('mb-clk');if(ck)ck.checked=mbCfg.showClock!==false;}
+}
+window.salvarMbCfg=async function(){mbCfg={mode:val('mb-mode'),duration:parseInt(val('mb-dur'))||10,storeName:val('mb-store'),slogan:val('mb-slogan'),social:val('mb-soc'),seals:val('mb-seals').split(',').map(function(s){return s.trim();}).filter(Boolean),showClock:chk('mb-clk'),oftName:val('oft-nm'),oftPrice:parseFloat(val('oft-pr'))||0,oftUnit:val('oft-un'),oftImg:oftImg};await db.collection('companies').doc(CID).collection('config').doc('menuboard').set(mbCfg);toast('Configurações salvas! 📺');};
+
+// ═══════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════
+window.salvarSettings=async function(){CDATA.company=val('set-co');CDATA.segment=val('set-seg');CDATA.slogan=val('set-sl');CDATA.social=val('set-soc');if(setLogoImg)CDATA.logo=setLogoImg;
+  await db.collection('companies').doc(CID).update(CDATA);applyLogo(CDATA.logo||'');setText('sb-co',CDATA.company);setText('sb-seg',CDATA.segment);toast('Configurações salvas! ✅');};
+
+// ═══════════════════════════════════════════
+// NARRADOR
+// ═══════════════════════════════════════════
+async function carregarNarrCfg(){var s=await db.collection('companies').doc(CID).collection('config').doc('narrator').get();narrCfg=s.exists?s.data():{rate:0.82,pitch:1.05,volume:1,enabled:true};setVal('narr-rt',narrCfg.rate||0.82);setVal('narr-pt',narrCfg.pitch||1.05);setVal('narr-vl',narrCfg.volume||1);g('narr-on').checked=narrCfg.enabled!==false;setText('rl',narrCfg.rate||0.82);setText('pl',narrCfg.pitch||1.05);setText('vl',narrCfg.volume||1);}
+async function carregarNarrFrases(){var s=await db.collection('companies').doc(CID).collection('config').doc('narrFrases').get();narrFrases=s.exists&&s.data().frases?s.data().frases:defFrases();renderFrases();}
+function defFrases(){return['Aproveite! {nome} por apenas {preco} {unidade}.','Novidade no {categoria}! {nome}, {descricao}. Só {preco} {unidade}.','Não perca! {nome} a {preco} {unidade}. {descricao}.','Produto em destaque: {nome}. {descricao}. Confira: {preco} {unidade}.','Para quem aprecia qualidade: {nome}, {preco} {unidade}. {descricao}.','Oferta imperdível! {nome} hoje por {preco} {unidade}. Aproveite!','{categoria} em destaque: {nome}. {preco} {unidade}. {descricao}.'];}
+function renderFrases(){var e=g('ph-list');if(!e)return;e.innerHTML=narrFrases.map(function(ph,i){return'<div class="phrow"><input type="text" value="'+ph.replace(/"/g,'&quot;')+'" oninput="narrFrases['+i+']=this.value"><button class="btn btn-d btn-sm" onclick="rmFrase('+i+')">✕</button></div>';}).join('');}
+window.addFrase=function(){narrFrases.push('{nome}, apenas {preco} {unidade}. Aproveite!');renderFrases();};
+window.rmFrase=function(i){narrFrases.splice(i,1);renderFrases();};
+window.salvarNarr=async function(){narrCfg={rate:parseFloat(val('narr-rt')),pitch:parseFloat(val('narr-pt')),volume:parseFloat(val('narr-vl')),enabled:chk('narr-on')};await db.collection('companies').doc(CID).collection('config').doc('narrator').set(narrCfg);narrFrases=Array.from(document.querySelectorAll('.phrow input')).map(function(i){return i.value;}).filter(Boolean);await db.collection('companies').doc(CID).collection('config').doc('narrFrases').set({frases:narrFrases});toast('Narrador salvo! 🎙️');};
+function initVozes(){function load(){var all=synth.getVoices();var pt=all.filter(function(v){return v.lang&&v.lang.startsWith('pt');});vozes=[].concat(pt,all.filter(function(v){return!v.lang||!v.lang.startsWith('pt');}));var sel=g('voice-sel');if(!sel)return;sel.innerHTML=vozes.map(function(v,i){return'<option value="'+i+'">'+v.name+' — '+v.lang+'</option>';}).join('');var best=vozes.findIndex(function(v){return v.lang==='pt-BR';});if(best>=0)sel.value=best;}load();if(synth.onvoiceschanged!==undefined)synth.onvoiceschanged=load;}
+function buildText(p){var frases=narrFrases.length?narrFrases:defFrases();var tmpl=frases[Math.floor(Math.random()*frases.length)];var ri=Math.floor(p.price||0),rc=Math.round(((p.price||0)-ri)*100);var ps=rc>0?ri+' reais e '+rc+' centavos':ri+' reais';var um={kg:'o quilo',un:'a unidade',lt:'o litro',cx:'a caixa',pct:'o pacote',dz:'a dúzia',g:'os cem gramas'};return tmpl.replace('{nome}',p.name||'').replace('{preco}',ps).replace('{unidade}',um[p.unit]||p.unit||'').replace('{descricao}',p.desc||'').replace('{categoria}',p.category||'');}
+function falar(p,cb){if(!chk('narr-on')){if(cb)cb();return;}synth.cancel();var utt=new SpeechSynthesisUtterance(buildText(p));var idx=parseInt(val('voice-sel'))||0;utt.voice=vozes[idx]||null;utt.rate=parseFloat(val('narr-rt'))||0.82;utt.pitch=parseFloat(val('narr-pt'))||1.05;utt.volume=parseFloat(val('narr-vl'))||1;utt.lang='pt-BR';utt.onstart=function(){g('sw')&&g('sw').classList.add('on');setText('narr-st','Narrando: '+p.name);g('mb-bars')&&g('mb-bars').classList.add('on');setText('mb-nl','Narrando...');};utt.onend=utt.onerror=function(){g('sw')&&g('sw').classList.remove('on');setText('narr-st','Pronto');g('mb-bars')&&g('mb-bars').classList.remove('on');setText('mb-nl','Narrador');if(cb)cb();};synth.speak(utt);}
+window.testNarr=function(){falar({name:'Picanha Premium do Churrasco',price:89.90,unit:'kg',desc:'Corte especial, bem marmoreado, perfeito para assar na brasa com toda a família.',category:'Bovinos'});};
+window.pararNarr=function(){synth.cancel();g('sw')&&g('sw').classList.remove('on');g('mb-bars')&&g('mb-bars').classList.remove('on');};
+
+// ═══════════════════════════════════════════
+// USUÁRIOS
+// ═══════════════════════════════════════════
+function renderUsers(){g('users-tb').innerHTML='<tr><td>'+(CDATA.ownerName||'Administrador')+'</td><td>'+(auth.currentUser&&auth.currentUser.email?auth.currentUser.email:'')+'</td><td><span class="bdg bon">Admin</span></td><td><span style="color:#333;font-size:12px">Você</span></td></tr>';}
+window.abrirModalUser=function(){abrirModal('mod-user');};
+window.fecharModalUser=function(){fecharModal('mod-user');};
+window.salvarUser=async function(){toast('Para criar sub-usuários, use o Firebase Console → Authentication. Recurso disponível em breve!','e');fecharModalUser();};
+
+// ═══════════════════════════════════════════
+// MENUBOARD
+// ═══════════════════════════════════════════
+window.abrirMB=function(){
+  applyLogo(CDATA.logo||'');
+  // Force background for TV browsers that ignore CSS variables
+  var mbEl=g('s-mb');
+  if(mbEl){
+    var bg=aparencia.bg||'#0d0d0d';
+    mbEl.style.backgroundColor=bg;
+    mbEl.style.background='linear-gradient(135deg,'+bg+','+(aparencia.bg2||'#1a0505')+')';
+  }
+  mbProds=produtos.filter(function(p){return p.status==='active';});
+  if(!mbProds.length){toast('Nenhum produto ativo para exibir.','e');return;}
+  setText('mb-st-d',mbCfg.storeName||CDATA.company||'MenuBoard Pro');
+  setText('mb-sl-d',mbCfg.slogan||CDATA.slogan||'Qualidade que você pode provar');
+  var clkEl=g('mb-clk-d');if(clkEl)clkEl.style.display=mbCfg.showClock!==false?'block':'none';
+  g('s-mb').style.display='flex';g('s-mb').classList.add('active');
+  iniciarRelogio();
+  if(mbCfg.mode==='hero'){construirHero();mbIdx=0;mostrarHero(0);iniciarCicloHero();g('mb-bot').style.display='flex';}
+  else{construirBoard();g('mb-bot').style.display='none';narrarBoard();}
+};
+window.fecharMB=function(){clearInterval(mbTimer);synth.cancel();g('s-mb').style.display='none';g('s-mb').classList.remove('active');g('mb-bars')&&g('mb-bars').classList.remove('on');};
+function iniciarRelogio(){var cl=g('mb-clk-d'),dt=g('mb-dt-d');function t(){var n=new Date();if(cl)cl.textContent=n.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});if(dt)dt.textContent=n.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}).toUpperCase();}t();setInterval(t,1000);}
+
+// BOARD MODE
+function construirBoard(){
+  var st=g('mb-stage');
+  var mc=mbCfg,seals=mc.seals&&mc.seals.length?mc.seals:['Carne de Qualidade','Sempre Fresquinha','Procedência Garantida'];
+  var si=['🏆','🌡️','📋','⭐','✅'];
+  var byC={};mbProds.forEach(function(p){if(!byC[p.category])byC[p.category]=[];byC[p.category].push(p);});
+  var keys=Object.keys(byC).slice(0,3);
+  var ofNm=mc.oftName||(mbProds[0]&&mbProds[0].name?mbProds[0].name:'Oferta do Dia');
+  var ofPr=mc.oftPrice||(mbProds[0]&&mbProds[0].price?mbProds[0].price:0);
+  var ofUn=mc.oftUnit||'kg';
+  var ofIm=mc.oftImg||(mbProds[0]&&mbProds[0].img?mbProds[0].img:'');
+  var pi=Math.floor(ofPr),pd=ofPr.toFixed(2).split('.')[1];
+  var glow=aparencia.fxGlow?'text-shadow:0 0 20px rgba(212,160,23,.5)':'';
+  var bg=aparencia.bg||'#0d0d0d',bg2=aparencia.bg2||'#1a0505';
+  var html='<div class="mb-slide vis mb-board" style="flex-direction:column;background:linear-gradient(155deg,'+bg+','+bg2+')"><div class="mb-bi"><div class="mb-hcol"><div class="mb-la"><div class="mb-big-ico">🥩</div><div class="mb-snm">'+(mc.storeName||CDATA.company||'AÇOUGUE')+'</div><div class="mb-tbadge">'+(mc.slogan||CDATA.slogan||'QUALIDADE QUE VOCÊ CONFIA!')+'</div><div class="mb-ssub">• CORTES SELECIONADOS •</div></div><div class="mb-obox"><div class="mb-olbl"><span>OFERTA</span><br>DO DIA</div><div class="mb-oprod">'+ofNm.toUpperCase()+'</div>'+(ofIm?'<img class="mb-oimg" src="'+ofIm+'" alt="" id="oft-anim">'    :'<div class="mb-oiph">🥩</div>')+'<div class="mb-oprice" style="'+glow+'"><sup>R$</sup>'+pi+'<small>,'+pd+'</small></div><div class="mb-ounit">'+ofUn+'</div></div></div>';
+  html+='<div class="mb-ccols">';
+  if(keys.length){keys.forEach(function(cat){var c=getCat(cat);var items=byC[cat];var imgH=items[0]&&items[0].img?'<img class="mb-cimg" src="'+items[0].img+'" alt="">':'<div class="mb-ciph">'+c.emoji+'</div>';html+='<div class="mb-cc"><div class="mb-ch" style="background:linear-gradient(90deg,'+c.color+','+c.color+'88)"><span class="mb-ci">'+c.emoji+'</span><span class="mb-cn">'+cat.toUpperCase()+'</span></div>'+imgH+'<div class="mb-items">'+items.map(function(p){return'<div class="mb-item"><span class="mb-inm">'+p.name+'</span><span class="mb-idots"></span><span class="mb-ipr" style="color:var(--mb-gold);'+glow+'">R$ '+fp(p.price)+'</span></div>';}).join('')+'</div></div>';});}else{html+='<div style="flex:1;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.2);font-family:var(--mb-font),sans-serif;font-size:28px;letter-spacing:2px">ADICIONE PRODUTOS</div>';}
+  html+='</div></div><div class="mb-bbot"><div class="mb-seals">'+seals.map(function(s,i){return'<div class="mb-seal"><span class="mb-sico">'+(si[i]||'✅')+'</span><span>'+s.toUpperCase()+'</span></div>';}).join('')+'</div><div class="mb-tag2" style="font-family:var(--mb-font),sans-serif">AQUI TEM <span>QUALIDADE</span>, AQUI TEM <span>CONFIANÇA</span>!</div><div class="mb-soc">'+(mc.social?'📱 '+mc.social:'')+'</div></div></div>';
+  st.innerHTML=html;
+  setTimeout(function(){var img=g('oft-anim');if(img)img.classList.add('pop');},900);
+}
+function narrarBoard(){var i=0;var list=mbProds;function nx(){if(!g('s-mb').classList.contains('active'))return;if(i>=list.length)i=0;falar(list[i],function(){i++;if(g('s-mb').classList.contains('active'))setTimeout(nx,1400);});}setTimeout(nx,1800);}
+
+// HERO MODE
+function construirHero(){
+  var st=g('mb-stage');st.innerHTML='';
+  var glow=aparencia.fxGlow?'text-shadow:0 0 40px rgba(212,160,23,.4)':'';
+  mbProds.forEach(function(p,idx){
+    var c=getCat(p.category);var pi=Math.floor(p.price||0),pd=(p.price||0).toFixed(2).split('.')[1];
+    var sl=document.createElement('div');sl.className='mb-slide mb-hero';sl.id='sl'+idx;
+    var is=p.is||{};
+    sl.innerHTML='<div class="mb-him" id="hi'+idx+'">'+(p.img?'<img src="'+p.img+'" alt="'+p.name+'" style="object-position:'+(is.px||50)+'% '+(is.py||50)+'%;filter:brightness('+(is.b||100)/100+') contrast('+(is.c||100)/100+') saturate('+(is.sat||100)/100+')">'    :'<div class="mb-hiph">'+c.emoji+'</div>')+'</div><div class="mb-hinfo">'+(p.highlight?'<div class="mb-hhl" style="background:'+c.color+'33;color:'+c.color+'">'+p.highlight+'</div>':'')+'<div class="mb-hcat" style="background:'+c.color+'22;color:'+c.color+'">'+c.emoji+' '+p.category+'</div><div class="mb-hnm" style="font-family:var(--mb-font),sans-serif">'+p.name+'</div><div class="mb-hdiv" style="background:var(--mb-accent)"></div><div class="mb-hdesc">'+(p.desc||'')+'</div><div class="mb-hpl">Preço</div><div class="mb-hprice" style="font-family:var(--mb-font),sans-serif;color:var(--mb-gold);'+glow+'"><sup>R$</sup>'+pi+','+pd+'</div><div class="mb-hunit">/ '+p.unit+'</div></div>';
+    st.appendChild(sl);
+  });
+  var dots=g('mb-dots');dots.innerHTML=mbProds.map(function(_,i){return'<div class="mb-dot" id="dot'+i+'"></div>';}).join('');
+}
+function mostrarHero(idx){
+  document.querySelectorAll('.mb-slide').forEach(function(s,i){s.classList.remove('vis','outl','inr');if(i<idx)s.classList.add('outl');else if(i>idx)s.classList.add('inr');});
+  var cur=g('sl'+idx);if(cur)cur.classList.add('vis');
+  setTimeout(function(){var hi=g('hi'+idx);if(hi)hi.classList.add('anim');},150);
+  document.querySelectorAll('.mb-dot').forEach(function(d,i){d.classList.toggle('on',i===idx);d.style.background=i===idx?'var(--mb-accent)':'rgba(255,255,255,.12)';});
+  var bar=g('mb-pb');if(bar){bar.style.transition='none';bar.style.width='0%';var dur=mbCfg.duration||10;setTimeout(function(){bar.style.transition='width '+dur+'s linear';bar.style.width='100%';},80);}
+  falar(mbProds[idx]);
+}
+function iniciarCicloHero(){clearInterval(mbTimer);var dur=(mbCfg.duration||10)*1000;mbTimer=setInterval(function(){if(!g('s-mb').classList.contains('active')){clearInterval(mbTimer);return;}document.querySelectorAll('.mb-slide .mb-him').forEach(function(h){h.classList.remove('anim');});mbIdx=(mbIdx+1)%mbProds.length;mostrarHero(mbIdx);},dur);}
+
+// ═══════════════════════════════════════════
+// AUTH
+// ═══════════════════════════════════════════
+window.doLogin=async function(){
+  if(!auth||!db){toast('Configure o Firebase primeiro! Abra o arquivo e cole as credenciais Firebase.','e');return;}
+  var em=val('l-em'),pw=val('l-pw');
+  if(!em||!pw){setErr('l-err','Preencha e-mail e senha.');return;}
+  btnLoad('l-btn',true,'Entrando...');
+  try{await auth.signInWithEmailAndPassword(em,pw);}catch(e){setErr('l-err',ptErr(e.code));btnLoad('l-btn',false,'Entrar no Painel');}
+};
+window.doRegister=async function(){
+  // Check Firebase connection
+  if(!auth||!db){toast('Configure o Firebase primeiro! Role a página para cima e cole as credenciais.','e');return;}
+  var co=val('r-co').trim(),nm=val('r-nm').trim(),em=val('r-em').trim(),pw=val('r-pw'),pw2=val('r-pw2'),seg=val('r-seg'),sl=val('r-sl'),soc=val('r-soc');
+  if(!co||!em||!pw){setErr('r-err','Preencha os campos obrigatórios.');return;}
+  if(pw!==pw2){setErr('r-err','As senhas não coincidem.');return;}
+  if(pw.length<6){setErr('r-err','Senha deve ter mínimo 6 caracteres.');return;}
+  btnLoad('r-btn',true,'Criando empresa...');
+  try{
+    var cr=await auth.createUserWithEmailAndPassword(em,pw);
+    var ref=db.collection('companies').doc();
+    await ref.set({company:co,segment:seg,slogan:sl,social:soc,ownerName:nm,ownerId:cr.user.uid,logo:logoImg,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+    await ref.update({categories:defCats()});
+    localStorage.setItem('mbpro_cid',ref.id);
+    toast('Empresa criada com sucesso! 🎉');
+  }catch(e){setErr('r-err',ptErr(e.code));btnLoad('r-btn',false,'🚀 Criar Empresa Gratuitamente');}
+};
+window.doLogout=async function(){clearInterval(mbTimer);synth.cancel();if(unsubProd)unsubProd();await auth.signOut();localStorage.removeItem('mbpro_cid');showScr('s-land');};
+
+// ═══════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════
+window.showScr=function(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});var t=g(id);if(t)t.classList.add('active');};
+window.goTab=function(tab,el){document.querySelectorAll('.tab').forEach(function(p){p.classList.remove('on');});var tp=g('tab-'+tab);if(tp)tp.classList.add('on');document.querySelectorAll('.ni').forEach(function(n){n.classList.remove('on');});if(el)el.classList.add('on');var ts={dashboard:'Dashboard',products:'Produtos',categories:'Categorias',mbconfig:'Menuboard',appearance:'Aparência',narrator:'Narrador',users:'Usuários',settings:'Configurações'};setText('pg-tt',ts[tab]||tab);if(tab==='users')renderUsers();if(tab==='appearance')carregarFontes();};
+window.togSB=function(){var sb=g('sidebar');sb.classList.toggle('col');sb.classList.toggle('mob-open');};
+function abrirModal(id){var e=g(id);if(e)e.classList.add('open');}
+function fecharModal(id){var e=g(id);if(e)e.classList.remove('open');}
+function ocultarLoading(){
+  clearTimeout(window._fbLoadTimeout);
+  var e=g('loading');
+  if(e){
+    e.style.opacity='0';
+    e.style.transition='opacity 0.4s';
+    setTimeout(function(){e.style.display='none';},450);
+  }
+}
+function g(id){return document.getElementById(id);}
+function setText(id,v){var e=g(id);if(e)e.textContent=v!==null&&v!==undefined?v:'';}
+function setVal(id,v){var e=g(id);if(e&&v!==undefined&&v!==null)e.value=v;}
+function val(id){var e=g(id);return e?e.value:'';}
+function chk(id){var e=g(id);return e?e.checked:false;}
+function setCss(k,v){document.documentElement.style.setProperty(k,v);}
+function setClrIn(id,v){var e=g(id);if(e&&v)e.value=v;}
+function fp(p){return Number(p||0).toFixed(2).replace('.',',');}
+function setErr(id,m){var e=g(id);if(e){e.textContent=m;e.style.display='block';}}
+function btnLoad(id,ld,txt){var b=g(id);if(b){b.disabled=ld;b.textContent=txt||'';}};
+window.togPw=function(id,btn){var i=g(id);if(!i)return;i.type=i.type==='password'?'text':'password';btn.textContent=i.type==='password'?'👁':'🙈';};
+window.toast=function(msg,tp){var w=g('tw');var el=document.createElement('div');el.className='tos'+(tp==='e'?' e':'');el.textContent=msg;w.appendChild(el);setTimeout(function(){el.remove();},3500);};
+function ptErr(c){var m={'auth/invalid-email':'E-mail inválido.','auth/user-not-found':'Usuário não encontrado.','auth/wrong-password':'Senha incorreta.','auth/email-already-in-use':'E-mail já em uso.','auth/weak-password':'Senha fraca (mín. 6 caracteres).','auth/invalid-credential':'E-mail ou senha incorretos.','auth/network-request-failed':'Erro de rede. Verifique sua conexão.','auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos.'};return m[c]||'Erro: '+c;}
+
+// ═══════════════════════════════════════════
+// LOGO HANDLING
+// ═══════════════════════════════════════════
+var logoImg = '';
+var setLogoImg = '';
+
+window.handleLogoImg = function(e){
+  var f=e.target.files[0];if(!f)return;
+  compressImg(f,800,400,0.95,function(compressed){
+    logoImg=compressed;
+    g('logo-prev').style.display='block';g('logo-ph').style.display='none';
+    g('logo-prev-img').src=compressed;
+  });
+};
+window.rmLogo=function(e){
+  e.stopPropagation();logoImg='';
+  g('logo-prev').style.display='none';g('logo-ph').style.display='flex';
+};
+window.handleSetLogoImg=function(e){
+  var f=e.target.files[0];if(!f)return;
+  compressImg(f,800,400,0.95,function(compressed){
+    setLogoImg=compressed;
+    g('set-logo-prev').style.display='block';g('set-logo-ph').style.display='none';
+    g('set-logo-prev-img').src=compressed;
+  });
+};
+window.rmSetLogo=function(e){
+  e.stopPropagation();setLogoImg='';
+  g('set-logo-prev').style.display='none';g('set-logo-ph').style.display='flex';
+};
+function applyLogo(url){
+  var el=g('mb-logo-disp');
+  if(!el)return;
+  if(url){el.innerHTML='<img src="'+url+'" style="height:42px;max-width:120px;object-fit:contain;filter:drop-shadow(0 0 8px rgba(192,57,43,.4))">';}
+  else{el.textContent='🥩';}
+}
+
+// ═══════════════════════════════════════════
+// STARTUP
+// ═══════════════════════════════════════════
+// ✅ Firebase já configurado — acesso direto ao sistema
+  var FB_CONFIG = {
+    apiKey: "AIzaSyBLDn46brLNBvyaroaxd8ws_EtZKBnhLsw",
+    authDomain: "menuboard-pro.firebaseapp.com",
+    databaseURL: "https://menuboard-pro-default-rtdb.firebaseio.com",
+    projectId: "menuboard-pro",
+    storageBucket: "menuboard-pro.firebasestorage.app",
+    messagingSenderId: "673014085527",
+    appId: "1:673014085527:web:4290f3acb432bd5f95f6d2"
+  };
+  if(initFB(FB_CONFIG)){
+    iniciarAuth();
+    setText('fb-st','✅ Firebase conectado');
+  }else{
+    ocultarLoading();
+    var el=document.getElementById('loading-err');
+    if(el){el.style.display='block';el.innerHTML='⚠️ Erro ao conectar ao Firebase.<br>Verifique sua internet e recarregue.<br><br><button onclick="location.reload()" style="background:#C0392B;color:#fff;border:none;padding:10px 20px;border-radius:8px;cursor:pointer;font-size:14px">🔄 Tentar Novamente</button>';}
+  }
+  // Enter key
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){
+      var act=document.querySelector('.screen.active');
+      if(!act)return;
+      if(act.id==='s-login')doLogin();
+      else if(act.id==='s-reg')doRegister();
+    }
+  });
+} // end iniciarApp
+</script>
+</body>
+</html>
